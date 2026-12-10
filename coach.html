@@ -95,7 +95,7 @@ ul.seen{padding-left:20px;margin:6px 0}
 </div></main>
 <script>
 (async()=>{
-const D={items:(await fetch('data/items.json').then(r=>r.json())).items,plays:(await fetch('data/plays.json').then(r=>r.json())).plays};
+const D={items:(await fetch('data/items.json',{cache:'no-cache'}).then(r=>r.json())).items,plays:(await fetch('data/plays.json',{cache:'no-cache'}).then(r=>r.json())).plays};
 const ITEM=Object.fromEntries(D.items.map(i=>[i.id,i])), PLAY=Object.fromEntries(D.plays.map(p=>[p.id,p]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

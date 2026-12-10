@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>검토용 카드 · 초1 준비 코치</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=3">
 <style>
 .deckbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .deckbar select{flex:1 1 220px;width:auto}
@@ -68,12 +68,12 @@ ol.asks{margin:0;padding-left:22px;display:grid;gap:8px}
 <p class="fbinfo" id="fbinfo"></p>
 </details>
 </div></main>
-<script src="assets/feedback.js"></script>
+<script src="assets/feedback.js?v=3"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const [I,P,G]=await Promise.all(['data/items.json','data/plays.json','data/guide.json'].map(u=>fetch(u).then(r=>r.json())));
+const [I,P,G]=await Promise.all(['data/items.json','data/plays.json','data/guide.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())));
 const ITEM=Object.fromEntries(I.items.map(i=>[i.id,i]));
 const kindOf=id=>String(id).startsWith('한')?'han':'su';
 const stName={초기:'초기',중간:'중간',학교:'학교에서 배워요'};
