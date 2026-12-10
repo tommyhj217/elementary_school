@@ -1,0 +1,38 @@
+name: 검토 질문지
+description: 검토해 주실 분께 드리는 질문지예요. 네 가지를 한 번에 답할 수 있어요.
+title: "[질문지] 검토 질문지 답변"
+labels: ["검토", "질문지"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        모르는 칸은 비워 두셔도 돼요. 이 답변은 누구나 볼 수 있는 곳에 올라가요. 아이 이름처럼 누군지 알 수 있는 내용은 적지 말아 주세요.
+        Claude가 읽고 고친 뒤, 고친 내용과 다음에 여쭐 질문지를 이 글에 답장으로 달아요.
+  - type: textarea
+    id: q1
+    attributes:
+      label: 1. 단계 배치
+      description: 첫소리 알아채기(한7)와 자음·모음 소리(한10, 한11)를 '중간' 단계에 둔 것이 실제 만 5~6세 아이들의 모습과 맞나요?
+  - type: textarea
+    id: q2
+    attributes:
+      label: 2. 기록 방식과 부담
+      description: "'아직 / 도와주면 해요 / 혼자 해요' 기록을 관심 항목(한1, 한6, 수15)에도 쓰는 것이 자연스러운가요? '학교에서 배워요' 항목이 부모에게 선행학습 압박을 주지는 않을까요?"
+  - type: textarea
+    id: q3
+    attributes:
+      label: 3. 근거 문구
+      description: 누리과정 문장과 2022 개정 성취기준 코드·문구가 원문과 맞나요?
+  - type: textarea
+    id: q4
+    attributes:
+      label: 4. 빠진 것, 뺄 것
+      description: 빠진 항목이나 빼도 될 항목, 아이에게 부담이 될 만한 확인 방법이나 놀이가 있나요?
+  - type: textarea
+    id: other
+    attributes:
+      label: 그 밖에 하고 싶은 말
+  - type: input
+    id: who
+    attributes:
+      label: 어떻게 불러 드릴까요? (선택)

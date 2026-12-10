@@ -1,0 +1,36 @@
+name: 카드 의견
+description: 검토용 카드 한 장에 대한 의견이에요. 웹사이트의 '이 카드에 의견 남기기'에서 열면 칸이 미리 채워져 있어요.
+title: "[의견] "
+labels: ["검토"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        의견 고맙습니다. 아이 이름, 사진, 유치원 이름처럼 누군지 알 수 있는 내용은 적지 말아 주세요. 이 의견은 누구나 볼 수 있는 곳에 올라가요.
+        Claude가 읽고 고친 뒤 이 글에 답장을 달아요. 답장이 오면 GitHub 알림으로도 받을 수 있어요.
+  - type: input
+    id: card
+    attributes:
+      label: 카드 번호
+      description: "예: 한7, 수13, 놀13, 원칙"
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: 어떤 의견인가요?
+      description: "고쳐 주세요 / 좋아요 / 궁금해요 / 빼 주세요 중 하나를 적어 주세요"
+    validations:
+      required: true
+  - type: textarea
+    id: opinion
+    attributes:
+      label: 의견
+      description: 어디를 어떻게 바꾸면 좋을지 편하게 적어 주세요.
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: 어떻게 불러 드릴까요? (선택)
+      description: 별명이나 직함만 적어도 돼요.

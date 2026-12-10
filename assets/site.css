@@ -1,0 +1,39 @@
+/* 초1 준비 코치 공통 스타일: 노란 알림장 띠, 흰 종이, 먹색 글씨. 한글은 다홍, 수는 청록 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151c);--band:light-dark(#ffd23f,#3a3008);--ink:light-dark(#1b2230,#f3f1ea);--muted:light-dark(#4f5868,#b6bac4);--line:light-dark(#e6e2d4,#2c313c);--card:light-dark(#fbfaf5,#1a1e27);--han:light-dark(#b93a23,#ff8f76);--su:light-dark(#11686b,#62d0cf);--kit:light-dark(#6a4fb0,#b9a6ff);--btn:light-dark(#1b2230,#ffd23f);--btnink:light-dark(#ffffff,#1b2230);--ok:light-dark(#1d7a3a,#7fd99a)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:inherit}
+.band{background:var(--band);padding:22px max(5vw,16px) 0}
+.wrap{max-width:760px;margin:0 auto}
+.topnav{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+.topnav a{font:700 15px/1 "Noto Sans KR",sans-serif;padding:12px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:12px 12px 0 0;text-decoration:none}
+.topnav a[aria-current=page]{background:var(--bg)}
+h1{font:400 clamp(30px,6vw,44px)/1.1 Jua,"Noto Sans KR",sans-serif;margin:0 0 6px}
+h2{font:400 26px/1.25 Jua,"Noto Sans KR",sans-serif;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+.sub{margin:0 0 4px;opacity:.9}
+main{padding:24px max(5vw,16px) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.muted{color:var(--muted);font-size:15px}
+.note{font-size:15px;color:var(--muted);margin:10px 0 0}
+.go{font:700 17px/1 "Noto Sans KR",sans-serif;background:var(--btn);color:var(--btnink);border:0;border-radius:14px;padding:16px 22px;min-height:52px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go.wide{width:100%}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{font:700 15px/1 "Noto Sans KR",sans-serif;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--han);outline-offset:2px}
+textarea,input[type=text],select{width:100%;font:16px/1.5 "Noto Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:96px}
+label.t{font-weight:700;display:block;margin:12px 0 6px}
+.han{color:var(--han)}.su{color:var(--su)}.kit{color:var(--kit)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid currentColor}
+.badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.badge.st-초기{background:light-dark(#ffe9a6,#4a3c08);color:var(--ink)}
+.badge.st-중간{background:light-dark(#ffc98a,#5a3410);color:var(--ink)}
+.badge.st-학교{background:light-dark(#d9e7ff,#1d3155);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+.foot{max-width:760px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.fade{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(6px)}}}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검토 질문지 · 초1 준비 코치</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="band"><div class="wrap">
+<h1>검토 질문지</h1>
+<p class="sub">긴 대화 대신 질문지 한 장으로 주고받아요. 답을 보내면 Claude가 읽고 고친 뒤, 고친 내용과 다음 질문지를 답장으로 달아요.</p>
+<nav class="topnav"><a href="./">처음</a><a href="review.html">검토용 카드</a><a href="questions.html" aria-current="page">검토 질문지</a><a href="feedback.html">의견과 답장</a><a href="coach.html">부모 화면 체험</a></nav>
+</div></header>
+<main><div class="wrap">
+<form class="card" id="f">
+<h2>1차 검토 질문지</h2>
+<p class="muted">모르는 칸은 비워 두셔도 돼요. 카드를 보며 답하고 싶으면 <a href="review.html#여쭙기">검토용 카드</a>를 함께 열어 두세요.</p>
+<div id="qs"></div>
+<label class="t" for="who">어떻게 불러 드릴까요? (선택)</label>
+<input type="text" id="who" maxlength="40" placeholder="별명이나 직함">
+<div class="row" style="margin-top:16px"><button class="go" type="submit">GitHub에 올리기</button><button class="ghost" type="button" id="cp">글로 복사하기</button></div>
+<p class="note" id="note">GitHub 계정(무료)이 필요해요. 계정이 없으면 '글로 복사하기'로 복사해 메시지로 보내 주세요. 답은 누구나 볼 수 있는 곳에 올라가니 아이 이름 같은 개인정보는 적지 말아 주세요. 적는 동안 이 기기에 임시로 저장돼요.</p>
+</form>
+</div></main>
+<script src="assets/feedback.js"></script>
+<script>
+const Q=[['q1','1. 단계 배치','첫소리 알아채기(한7)와 자음·모음 소리(한10, 한11)를 \'중간\' 단계에 둔 것이 실제 만 5~6세 아이들의 모습과 맞나요?'],
+['q2','2. 기록 방식과 부담','\'아직 / 도와주면 해요 / 혼자 해요\' 기록을 관심 항목(한1, 한6, 수15)에도 쓰는 것이 자연스러운가요? \'학교에서 배워요\' 항목이 부모에게 선행학습 압박을 주지는 않을까요?'],
+['q3','3. 근거 문구','누리과정 문장과 2022 개정 성취기준 코드·문구가 원문과 맞나요?'],
+['q4','4. 빠진 것, 뺄 것','빠진 항목이나 빼도 될 항목, 아이에게 부담이 될 만한 확인 방법이나 놀이가 있나요?'],
+['other','그 밖에 하고 싶은 말','']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('qs').innerHTML=Q.map(q=>`<label class="t" for="${q[0]}">${esc(q[1])}</label>${q[2]?`<p class="muted" style="margin:0 0 6px">${esc(q[2])}</p>`:''}<textarea id="${q[0]}" maxlength="2000"></textarea>`).join('');
+Q.forEach(q=>{$(q[0]).value=localStorage.getItem('rq-'+q[0])||'';$(q[0]).oninput=()=>localStorage.setItem('rq-'+q[0],$(q[0]).value)});
+$('who').value=localStorage.getItem('fb-who')||''; $('who').onchange=()=>localStorage.setItem('fb-who',$('who').value.trim());
+const answers=()=>Object.fromEntries(Q.map(q=>[q[0],$(q[0]).value.trim()]));
+$('f').onsubmit=e=>{e.preventDefault();const a=answers();if(!Object.values(a).some(Boolean)){$('note').textContent='한 칸 이상 적어 주세요.';return}
+  window.open(FB.questionsIssueUrl(a,$('who').value.trim()),'_blank','noopener');
+  $('note').textContent='GitHub 창에서 아래쪽 초록 버튼(Create 또는 Submit new issue)을 눌러야 올라가요. 답장은 \'의견과 답장\' 화면과 GitHub 알림으로 볼 수 있어요.';};
+$('cp').onclick=()=>{const a=answers();const t='[초1 준비 코치 검토 질문지]\n'+Q.filter(q=>a[q[0]]).map(q=>`${q[1]}\n${a[q[0]]}`).join('\n\n')+($('who').value.trim()?`\n\n남긴 분: ${$('who').value.trim()}`:'');
+  navigator.clipboard.writeText(t).then(()=>{$('note').textContent='복사했어요. 메시지로 붙여 보내 주세요.'}).catch(()=>{$('note').textContent='복사하지 못했어요.'})};
+</script>
+</body></html>

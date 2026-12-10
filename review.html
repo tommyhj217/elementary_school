@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검토용 카드 · 초1 준비 코치</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.deckbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.deckbar select{flex:1 1 220px;width:auto}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+.slide{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;min-height:min(62vh,560px);display:flex;flex-direction:column;gap:12px;position:relative}
+.slide.han{border-top:8px solid var(--han)}.slide.su{border-top:8px solid var(--su)}.slide.kit{border-top:8px solid var(--kit)}
+.toprow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-weight:700;font-size:15px}
+.kicker{font-weight:700;color:var(--muted);margin:0;font-size:15px}
+.ititle{font:400 clamp(24px,4.4vw,32px)/1.3 Jua,"Noto Sans KR",sans-serif;margin:0}
+.basis{font-size:14px;color:var(--muted);margin:0}
+.qlabel{font-weight:700;margin:6px 0 0}
+.checks,.steps{display:grid;gap:10px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box .num{font:400 20px/1 Jua,sans-serif;margin:0 0 4px}
+.box p{margin:0}
+.next{border-left:6px solid var(--band);padding:6px 0 6px 14px}
+.next .nl{font-weight:700;margin:0}
+.next p{margin:2px 0}
+.cover{justify-content:center;text-align:left}
+.cover h2{font-size:clamp(28px,5.5vw,40px)}
+.cover .mark{font:400 64px/1 Jua,sans-serif;display:flex;gap:6px}
+.big{font:400 96px/1 Jua,sans-serif;margin:0}
+ul.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.rules li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+ul.rules b{display:block}
+ol.asks{margin:0;padding-left:22px;display:grid;gap:8px}
+.cols2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.legend{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.legend p{margin:0}
+.meta3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.meta3 .bl{font-weight:700;font-size:14px;color:var(--muted)}
+.navbtns{display:flex;gap:10px;margin:14px 0}
+.navbtns button{flex:1}
+.fb{margin-top:6px}
+.fb summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}
+.fbinfo{font-size:15px;margin:8px 0 0}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:520px){.slide{padding:20px 16px}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>검토용 카드</h1>
+<p class="sub">한 장씩 넘기며 보고, 카드마다 바로 의견을 남겨 주세요. ← → 키나 손가락으로 넘길 수 있어요.</p>
+<nav class="topnav"><a href="./">처음</a><a href="review.html" aria-current="page">검토용 카드</a><a href="questions.html">검토 질문지</a><a href="feedback.html">의견과 답장</a><a href="coach.html">부모 화면 체험</a></nav>
+</div></header>
+<main><div class="wrap">
+<div class="deckbar"><label class="muted" for="jump">바로 가기</label><select id="jump"></select><span id="pos" class="muted"></span></div>
+<div class="prog"><i id="bar"></i></div>
+<div id="slide" aria-live="polite"></div>
+<div class="navbtns sticky"><button class="ghost" id="prev">← 이전</button><button class="go" id="next">다음 →</button></div>
+<details class="card fb" id="fb"><summary id="fbsum">이 카드에 의견 남기기</summary>
+<p class="muted">어떤 의견인가요?</p>
+<div class="kinds" id="kinds"></div>
+<label class="t" for="fbtext">의견</label>
+<textarea id="fbtext" maxlength="2000" placeholder="예: 이 항목은 초기 단계로 내려도 될 것 같아요"></textarea>
+<label class="t" for="fbwho">어떻게 불러 드릴까요? (선택)</label>
+<input type="text" id="fbwho" maxlength="40" placeholder="별명이나 직함">
+<div class="row" style="margin-top:14px"><button class="go" id="gh">GitHub에 올리기</button><button class="ghost" id="cp">글로 복사하기</button></div>
+<p class="note" id="fbnote">GitHub에 올리면 Claude가 읽고 고친 뒤 답장을 달아요. GitHub 계정이 필요해요(무료). 계정이 없으면 '글로 복사하기'로 복사해 이 카드를 보내 준 분께 메시지로 보내 주세요. 의견은 누구나 볼 수 있는 곳에 올라가니, 아이 이름 같은 개인정보는 적지 말아 주세요.</p>
+<p class="fbinfo" id="fbinfo"></p>
+</details>
+</div></main>
+<script src="assets/feedback.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const [I,P,G]=await Promise.all(['data/items.json','data/plays.json','data/guide.json'].map(u=>fetch(u).then(r=>r.json())));
+const ITEM=Object.fromEntries(I.items.map(i=>[i.id,i]));
+const kindOf=id=>String(id).startsWith('한')?'han':'su';
+const stName={초기:'초기',중간:'중간',학교:'학교에서 배워요'};
+const playsFor=id=>P.plays.filter(p=>p.it.includes(id));
+// 카드 목록 만들기
+const cards=[];
+G.intro.forEach(g=>cards.push({id:g.id,sec:'안내',title:g.title,g}));
+const sec=(k)=>cards.push({id:'구역-'+G.sections[k].title,sec:G.sections[k].title,title:G.sections[k].title,s:G.sections[k],area:k,divider:true});
+sec('han'); I.items.filter(i=>i.area==='han').forEach((it,n)=>cards.push({id:it.id,sec:'한글',title:it.s,item:it,n:n+1}));
+sec('su'); I.items.filter(i=>i.area==='su').forEach((it,n)=>cards.push({id:it.id,sec:'수 감각',title:it.s,item:it,n:n+1}));
+sec('kit'); G.kit.forEach(g=>cards.push({id:g.id,sec:'놀이 키트',title:g.title,g,area:'kit'}));
+P.plays.forEach((p,n)=>cards.push({id:p.id,sec:'놀이 키트',title:p.n,play:p,n:n+1}));
+G.outro.forEach(g=>cards.push({id:g.id,sec:'마무리',title:g.title,g}));
+// 바로 가기
+let lastSec='';
+$('jump').innerHTML=cards.map((c,i)=>{let o='';if(c.sec!==lastSec){if(lastSec)o+='</optgroup>';o+=`<optgroup label="${esc(c.sec)}">`;lastSec=c.sec;}return o+`<option value="${i}">${esc(c.divider?c.title:c.id+' '+c.title)}</option>`}).join('')+'</optgroup>';
+function guide(g){
+  const k=`<p class="kicker">${esc(g.kicker)}</p>`;
+  switch(g.type){
+    case 'cover':return `<div class="slide cover"><div class="mark"><span class="han">한</span><span class="su">수</span></div>${k}<h2>${esc(g.title)}</h2><p>${esc(g.lead)}</p><p class="muted">${esc(g.meta)}</p></div>`;
+    case 'grid':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="checks">${g.cards.map((c,i)=>`<div class="box"><p class="num">${i+1}</p><p>${esc(c)}</p></div>`).join('')}</div></div>`;
+    case 'rules':return `<div class="slide ${g.id==='약속'?'kit':''}">${k}<h2>${esc(g.title)}</h2><ul class="rules">${g.rules.map(r=>`<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join('')}</ul></div>`;
+    case 'stages':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="cols2"><div><h3>단계 (나이 기준이 아니라 대략적인 순서)</h3>${g.stages.map(s=>`<div class="legend"><span class="badge st-${s[0]}">${esc(stName[s[0]])}</span><p>${esc(s[1])}</p></div>`).join('')}</div><div><h3>기록 (점수 대신)</h3>${g.records.map(s=>`<div class="legend"><span class="badge">${esc(s[0])}</span><p>${esc(s[1])}</p></div>`).join('')}</div></div><p class="note">${esc(g.note)}</p></div>`;
+    case 'asks':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><ol class="asks">${g.asks.map(a=>`<li>${esc(a)}</li>`).join('')}</ol><p class="note">${esc(g.note)} <a href="questions.html">검토 질문지 열기</a></p></div>`;
+    case 'steps':return `<div class="slide kit">${k}<h2>${esc(g.title)}</h2><div class="steps">${g.steps.map((s,i)=>`<div class="box"><p class="num">${i+1} · ${esc(s[0])}</p><p>${esc(s[1])}</p></div>`).join('')}</div><p class="note">${esc(g.note)}</p></div>`;
+    case 'log':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="cols2">${g.cols.map(c=>`<div><h3>${esc(c[0])}</h3><ul>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><p class="note">${esc(g.note)}</p></div>`;
+  }
+}
+function itemCard(c){const it=c.item,ps=playsFor(it.id);
+  return `<div class="slide ${it.area}"><div class="toprow"><span class="tag ${it.area}">${it.area==='han'?'한글':'수 감각'} · ${esc(it.id)} ${esc(it.s)}</span><span class="badge st-${it.st}">${esc(stName[it.st])}</span></div>
+  <h2 class="ititle">${esc(it.m)}</h2><p class="basis">근거: ${esc(it.basis)}</p>
+  <p class="qlabel">이런 모습이 보이나요?</p><div class="checks">${it.checks.map((x,i)=>`<div class="box"><p class="num">${'①②③'[i]}</p><p>${esc(x)}</p></div>`).join('')}</div>
+  <div class="next"><p class="nl">다음 놀이</p><p>${esc(it.next)}</p>${ps.length?`<p class="muted">키트에서: ${ps.map(p=>esc(p.id+' '+p.n)).join(' · ')}</p>`:''}${it.memo?`<p class="muted">메모: ${esc(it.memo)}</p>`:''}</div></div>`}
+function playCard(c){const p=c.play;
+  return `<div class="slide kit"><div class="toprow"><span class="tag kit">놀이 ${c.n} / ${P.plays.length} · ${esc(p.id)}</span><span class="badge">장소: ${esc(p.pl.replace(',',', '))}</span></div>
+  <h2 class="ititle">${esc(p.n)}</h2><div class="chips">${p.it.map(i=>`<span class="chip ${kindOf(i)}">${esc(i+' '+(ITEM[i]?ITEM[i].s:''))}</span>`).join('')}</div>
+  <p class="qlabel">10분 진행</p><div class="steps">${p.sp.map((s,i)=>`<div class="box"><p class="num">${'①②③④'[i]}</p><p>${esc(s)}</p></div>`).join('')}</div>
+  <div class="meta3"><div class="box"><p class="bl">준비물</p><p>${esc(p.pr)}</p></div><div class="box"><p class="bl">안전</p><p>${esc(p.sf)}</p></div><div class="box"><p class="bl">아이가 싫어하면</p><p>${esc(p.ds)}</p></div></div></div>`}
+function divider(c){const s=c.s;return `<div class="slide cover ${c.area}"><p class="big ${c.area}">${esc(s.big)}</p><p class="kicker">${esc(s.count)}</p><h2>${esc(s.title)}</h2><p>${esc(s.lead)}</p></div>`}
+let cur=0, issues=[];
+const KINDS=['고쳐 주세요','좋아요','궁금해요','빼 주세요'];
+let kind=KINDS[0];
+$('kinds').innerHTML=KINDS.map(k=>`<button class="ghost" type="button" data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');
+$('kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$('kinds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===kind))});
+$('fbwho').value=localStorage.getItem('fb-who')||'';
+$('fbwho').onchange=()=>localStorage.setItem('fb-who',$('fbwho').value.trim());
+const draftKey=()=>'fb-draft-'+cards[cur].id;
+$('fbtext').oninput=()=>localStorage.setItem(draftKey(),$('fbtext').value);
+function info(){
+  const c=cards[cur]; const mine=issues.filter(x=>x.card===c.id);
+  const replied=mine.filter(x=>x.labels.includes('반영됨')||x.labels.includes('답장함')).length;
+  $('fbinfo').innerHTML=mine.length?`이 카드에 남은 의견 ${mine.length}개, 답장 받은 의견 ${replied}개 · <a href="feedback.html#${encodeURIComponent(c.id)}">의견과 답장 보기</a>`:'';
+  $('fbsum').textContent=`이 카드(${c.divider?c.title:c.id})에 의견 남기기`+(mine.length?` · 의견 ${mine.length}`:'');
+}
+function show(i,push=true){
+  cur=Math.max(0,Math.min(cards.length-1,i)); const c=cards[cur];
+  $('slide').innerHTML=c.g?guide(c.g):c.item?itemCard(c):c.play?playCard(c):divider(c);
+  $('slide').firstElementChild.classList.add('fade');
+  $('pos').textContent=`${cur+1} / ${cards.length}`;
+  $('bar').style.width=((cur+1)/cards.length*100)+'%';
+  $('jump').value=cur; $('prev').disabled=cur===0; $('next').disabled=cur===cards.length-1;
+  $('fbtext').value=localStorage.getItem(draftKey())||''; $('fbnote').dataset.msg='';
+  if(push) history.replaceState(null,'','#'+encodeURIComponent(c.id));
+  info();
+}
+$('prev').onclick=()=>show(cur-1); $('next').onclick=()=>show(cur+1);
+$('jump').onchange=()=>show(+$('jump').value);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return; if(e.key==='ArrowRight')show(cur+1); if(e.key==='ArrowLeft')show(cur-1);});
+let tx=null,ty=null;
+$('slide').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('slide').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+(dx<0?1:-1));tx=null},{passive:true});
+const cardTitle=c=>c.divider?'':c.title;
+$('gh').onclick=()=>{const t=$('fbtext').value.trim(); if(!t){$('fbnote').textContent='의견을 먼저 적어 주세요.';return}
+  const c=cards[cur]; window.open(FB.cardIssueUrl(c.divider?c.title:c.id,cardTitle(c),kind,t,$('fbwho').value.trim()),'_blank','noopener');
+  $('fbnote').textContent='GitHub 창에서 아래쪽 초록 버튼(Create 또는 Submit new issue)을 눌러야 올라가요. 올린 뒤에는 이 칸의 글을 지워도 돼요.';};
+$('cp').onclick=()=>{const t=$('fbtext').value.trim(); if(!t){$('fbnote').textContent='의견을 먼저 적어 주세요.';return}
+  const c=cards[cur]; navigator.clipboard.writeText(FB.plainText(c.divider?c.title:c.id,cardTitle(c),kind,t,$('fbwho').value.trim())).then(()=>{$('fbnote').textContent='복사했어요. 이 카드를 보내 준 분께 메시지로 붙여 보내 주세요.'}).catch(()=>{$('fbnote').textContent='복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.'})};
+const h=decodeURIComponent(location.hash.slice(1)); const start=cards.findIndex(c=>c.id===h);
+show(start>=0?start:0,start>=0);
+FB.loadIssues().then(l=>{issues=l;info()}).catch(()=>{});
+})();
+</script>
+</body></html>
