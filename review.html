@@ -10,7 +10,7 @@
 .prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
 .prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
 .slide{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;min-height:min(62vh,560px);display:flex;flex-direction:column;gap:12px;position:relative}
-.slide.han{border-top:8px solid var(--han)}.slide.su{border-top:8px solid var(--su)}.slide.kit{border-top:8px solid var(--kit)}
+.slide.a-han{border-top:8px solid var(--han)}.slide.a-su{border-top:8px solid var(--su)}.slide.a-kit{border-top:8px solid var(--kit)}
 .toprow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .tag{font-weight:700;font-size:15px}
 .kicker{font-weight:700;color:var(--muted);margin:0;font-size:15px}
@@ -95,24 +95,24 @@ function guide(g){
   switch(g.type){
     case 'cover':return `<div class="slide cover"><div class="mark"><span class="han">한</span><span class="su">수</span></div>${k}<h2>${esc(g.title)}</h2><p>${esc(g.lead)}</p><p class="muted">${esc(g.meta)}</p></div>`;
     case 'grid':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="checks">${g.cards.map((c,i)=>`<div class="box"><p class="num">${i+1}</p><p>${esc(c)}</p></div>`).join('')}</div></div>`;
-    case 'rules':return `<div class="slide ${g.id==='약속'?'kit':''}">${k}<h2>${esc(g.title)}</h2><ul class="rules">${g.rules.map(r=>`<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join('')}</ul></div>`;
+    case 'rules':return `<div class="slide ${g.id==='약속'?'a-kit':''}">${k}<h2>${esc(g.title)}</h2><ul class="rules">${g.rules.map(r=>`<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join('')}</ul></div>`;
     case 'stages':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="cols2"><div><h3>단계 (나이 기준이 아니라 대략적인 순서)</h3>${g.stages.map(s=>`<div class="legend"><span class="badge st-${s[0]}">${esc(stName[s[0]])}</span><p>${esc(s[1])}</p></div>`).join('')}</div><div><h3>기록 (점수 대신)</h3>${g.records.map(s=>`<div class="legend"><span class="badge">${esc(s[0])}</span><p>${esc(s[1])}</p></div>`).join('')}</div></div><p class="note">${esc(g.note)}</p></div>`;
     case 'asks':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><ol class="asks">${g.asks.map(a=>`<li>${esc(a)}</li>`).join('')}</ol><p class="note">${esc(g.note)} <a href="questions.html">검토 질문지 열기</a></p></div>`;
-    case 'steps':return `<div class="slide kit">${k}<h2>${esc(g.title)}</h2><div class="steps">${g.steps.map((s,i)=>`<div class="box"><p class="num">${i+1} · ${esc(s[0])}</p><p>${esc(s[1])}</p></div>`).join('')}</div><p class="note">${esc(g.note)}</p></div>`;
+    case 'steps':return `<div class="slide a-kit">${k}<h2>${esc(g.title)}</h2><div class="steps">${g.steps.map((s,i)=>`<div class="box"><p class="num">${i+1} · ${esc(s[0])}</p><p>${esc(s[1])}</p></div>`).join('')}</div><p class="note">${esc(g.note)}</p></div>`;
     case 'log':return `<div class="slide">${k}<h2>${esc(g.title)}</h2><div class="cols2">${g.cols.map(c=>`<div><h3>${esc(c[0])}</h3><ul>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><p class="note">${esc(g.note)}</p></div>`;
   }
 }
 function itemCard(c){const it=c.item,ps=playsFor(it.id);
-  return `<div class="slide ${it.area}"><div class="toprow"><span class="tag ${it.area}">${it.area==='han'?'한글':'수 감각'} · ${esc(it.id)} ${esc(it.s)}</span><span class="badge st-${it.st}">${esc(stName[it.st])}</span></div>
+  return `<div class="slide a-${it.area}"><div class="toprow"><span class="tag ${it.area}">${it.area==='han'?'한글':'수 감각'} · ${esc(it.id)} ${esc(it.s)}</span><span class="badge st-${it.st}">${esc(stName[it.st])}</span></div>
   <h2 class="ititle">${esc(it.m)}</h2><p class="basis">근거: ${esc(it.basis)}</p>
   <p class="qlabel">이런 모습이 보이나요?</p><div class="checks">${it.checks.map((x,i)=>`<div class="box"><p class="num">${'①②③'[i]}</p><p>${esc(x)}</p></div>`).join('')}</div>
   <div class="next"><p class="nl">다음 놀이</p><p>${esc(it.next)}</p>${ps.length?`<p class="muted">키트에서: ${ps.map(p=>esc(p.id+' '+p.n)).join(' · ')}</p>`:''}${it.memo?`<p class="muted">메모: ${esc(it.memo)}</p>`:''}</div></div>`}
 function playCard(c){const p=c.play;
-  return `<div class="slide kit"><div class="toprow"><span class="tag kit">놀이 ${c.n} / ${P.plays.length} · ${esc(p.id)}</span><span class="badge">장소: ${esc(p.pl.replace(',',', '))}</span></div>
+  return `<div class="slide a-kit"><div class="toprow"><span class="tag kit">놀이 ${c.n} / ${P.plays.length} · ${esc(p.id)}</span><span class="badge">장소: ${esc(p.pl.replace(',',', '))}</span></div>
   <h2 class="ititle">${esc(p.n)}</h2><div class="chips">${p.it.map(i=>`<span class="chip ${kindOf(i)}">${esc(i+' '+(ITEM[i]?ITEM[i].s:''))}</span>`).join('')}</div>
   <p class="qlabel">10분 진행</p><div class="steps">${p.sp.map((s,i)=>`<div class="box"><p class="num">${'①②③④'[i]}</p><p>${esc(s)}</p></div>`).join('')}</div>
   <div class="meta3"><div class="box"><p class="bl">준비물</p><p>${esc(p.pr)}</p></div><div class="box"><p class="bl">안전</p><p>${esc(p.sf)}</p></div><div class="box"><p class="bl">아이가 싫어하면</p><p>${esc(p.ds)}</p></div></div></div>`}
-function divider(c){const s=c.s;return `<div class="slide cover ${c.area}"><p class="big ${c.area}">${esc(s.big)}</p><p class="kicker">${esc(s.count)}</p><h2>${esc(s.title)}</h2><p>${esc(s.lead)}</p></div>`}
+function divider(c){const s=c.s;return `<div class="slide cover a-${c.area}"><p class="big ${c.area}">${esc(s.big)}</p><p class="kicker">${esc(s.count)}</p><h2>${esc(s.title)}</h2><p>${esc(s.lead)}</p></div>`}
 let cur=0, issues=[];
 const KINDS=['고쳐 주세요','좋아요','궁금해요','빼 주세요'];
 let kind=KINDS[0];
