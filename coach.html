@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>부모 화면 체험 · 초1 준비 코치</title>
+<title>부모 질문지 · 초1 준비 코치</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* VOICE: 다정하고 차분한 알림장. 부모에게 숙제가 아니라 쪽지를 주고받는 느낌
@@ -79,18 +79,20 @@ ul.seen{padding-left:20px;margin:6px 0}
 <button role="tab" id="t-help" aria-selected="false">쓰는 법</button>
 </nav></div></header>
 <main><div class="wrap">
-<p class="demo">체험판이에요. 여기서 고른 답은 이 기기의 브라우저에만 저장되고 어디로도 보내지지 않아요. Claude가 정리해 주는 모습은 '예시 가족 보기'로 볼 수 있어요.</p>
+<p class="demo" id="demo"></p><div class="card" id="linkmsg" hidden></div>
 <section id="v-now"><div class="samplebar" id="samplebar"><span id="sampletext"></span><button class="ghost" type="button" id="sampletoggle"></button></div><div class="card" id="status"><p class="muted">불러오는 중이에요…</p></div><div id="now"></div></section>
 <section id="v-plays" hidden><div class="filters" id="filters"></div><div id="plays"></div></section>
 <section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수나 단계로 바꾸지 않아요.</p><div id="rec"></div></div></section>
 <section id="v-help" hidden><div class="card"><h2>이렇게 써요</h2>
 <ol><li>이번 차례 질문지에 답하고 <b>보내기</b>를 눌러요. 3분이면 돼요.</li>
-<li>Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 올려요. 체험판에서는 이 단계를 '예시 가족 보기'로 보여 드려요.</li>
+<li>보내기를 누른 뒤 <b>메일로 보내기</b>나 <b>메시지로 보내기</b>로 답을 보내요.</li>
+<li>Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요. 그 링크를 같은 기기에서 열면 여기 이어져요.</li>
 <li>놀이는 하루 10분. 아이가 싫어하면 바로 멈춰요.</li>
 <li>다음 질문지에서 "이런 모습이 보였나요?"에 답하면 그게 기록이 돼요.</li></ol>
 <h3>지키는 약속</h3>
 <ul><li>점수, 등수, 또래 비교, 진단을 하지 않아요.</li><li>기록 탭에는 '도와주면 해요'처럼 본 모습만 남아요. '아직 안 보였어요'는 남기지 않아요.</li><li>'학교에서 배워요' 내용은 몰라도 괜찮아요.</li><li>아이 이름, 사진, 유치원, 주소, 생년월일은 적지 마세요.</li></ul>
-<p class="note">체험판이에요. 답은 이 기기에만 남고, '처음부터 다시'를 누르면 지워져요.</p>
+<h3>답은 어디로 가나요?</h3><p>답은 이 기기의 브라우저에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 가요. 이 사이트와 GitHub에는 남지 않아요. 받은 링크 안에도 기록이 들어 있으니 다른 사람에게 보내지 마세요.</p>
+<p class="note">'처음부터 다시'를 누르면 이 기기에 남은 답이 지워져요.</p>
 <button class="ghost" type="button" id="reset">처음부터 다시</button></div></section>
 </div></main>
 <script>
@@ -150,7 +152,7 @@ function questionnaire(round,isFirst){
   const q=round.q;
   const box=document.createElement('form'); box.className='card fade';
   box.innerHTML=`<h2>${esc(q.title||('질문지 '+round.n))}</h2>${q.intro?`<p class="muted">${esc(q.intro)}</p>`:''}${q.questions.map(qHtml).join('')}
-  <button class="go" type="submit">보내기</button><p class="note" id="sendnote">체험판이라 보내도 이 기기에만 저장돼요.</p>`;
+  <button class="go" type="submit">보내기</button><p class="note" id="sendnote">보내기를 누르면 이 기기에 저장되고, 다음 화면에서 메일이나 메시지로 보낼 수 있어요.</p>`;
   box.querySelector('.go').disabled=!db||sampleMode; if(sampleMode) box.querySelector('#sendnote').textContent='예시 가족 화면이라 보낼 수 없어요.';
   box.onsubmit=async ev=>{ev.preventDefault();
     const btn=box.querySelector('.go'), note=box.querySelector('#sendnote');
@@ -167,7 +169,8 @@ function questionnaire(round,isFirst){
       next.records=next.records||{};
       q.questions.forEach(x=>{if(x.type==='record'&&a[x.id]&&recOpts(x).indexOf(a[x.id])>=2){next.records[x.item]={r:a[x.id],d:today()}}});
     }
-    try{await docRef.set(next); note.textContent='보냈어요.';}
+    if(!next.fid) next.fid=newFid();
+    try{await docRef.set(next); note.textContent='저장했어요. 아래에서 Claude에게 보내 주세요.';}
     catch(e){btn.disabled=false; note.textContent='보내지 못했어요. 다시 눌러 주세요.';}
   };
   return box;
@@ -182,12 +185,43 @@ function resultCard(r){
     res.plays.forEach(x=>{const p=PLAY[x.id]; if(p){const d=document.createElement('div');d.innerHTML=playCard(p,x.why);wrap.appendChild(d.firstElementChild)}});}
   return wrap;
 }
-function waitingCard(){
+function answerText(d){
+  const r=d.rounds[d.rounds.length-1], lines=[];
+  (r.q&&r.q.questions||[]).forEach(q=>{const v=r.a&&r.a[q.id]; if(v==null) return;
+    const name=x=>{const o=(q.options||[]).find(o=>o.v===x);return o?o.t:x};
+    lines.push('- '+(q.type==='record'?itemName(q.item)+': ':q.label+': ')+(Array.isArray(v)?v.map(name).join(', '):name(v)))});
+  return lines.join('\n');
+}
+async function sendText(d){
+  const r=d.rounds[d.rounds.length-1];
+  return `[초1 준비 코치] ${r.n}차례 답 (가족 코드 ${d.fid})\n\n고른 답\n${answerText(d)}\n\n아래 부분은 Claude가 읽는 곳이에요. 지우지 말고 그대로 보내 주세요.\n${MARK_A}\n${await pack(slim(d))}\n${MARK_B}\n`;
+}
+function sendPanel(){
   const el=document.createElement('div'); el.className='card wait fade';
-  el.innerHTML=`<h2>잘 받았어요</h2><p>실제 서비스에서는 Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 여기 올려 드려요.</p>
-  <p class="muted">체험판에서는 여기까지예요. 답은 이 기기에만 저장됐어요. 그다음 모습은 예시 가족 화면에서 볼 수 있어요.</p><div class="copy"><button class="ghost" type="button" id="seesample">예시 가족 보기</button></div>`;
-  el.querySelector('#seesample').onclick=()=>window.__showSample();
+  const r=doc.rounds[doc.rounds.length-1];
+  el.innerHTML=`<h2>Claude에게 보내 주세요</h2>
+  <p>아래 버튼 하나로 보내면 돼요. Claude가 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요.</p>
+  <div class="copy">${TO?'<button class="go" type="button" data-s="mail">메일로 보내기</button>':''}
+  ${navigator.share?'<button class="ghost" type="button" data-s="share">메시지로 보내기</button>':''}
+  <button class="ghost" type="button" data-s="copy">글로 복사하기</button></div>
+  <p class="note" data-s="note">${TO?'메일 앱이 열리면 받는 사람과 내용은 그대로 두고 보내기만 누르세요.':'복사해서 이 링크를 보내 준 분께 메시지로 보내 주세요.'} 답은 이 사이트에 남지 않아요.</p>
+  <details style="margin-top:10px"><summary class="muted">보낼 글 보기</summary><textarea readonly data-s="text" style="min-height:160px;font-size:13px;margin-top:8px"></textarea></details>`;
+  sendText(doc).then(t=>{el.querySelector('[data-s=text]').value=t});
+  const note=el.querySelector('[data-s=note]');
+  el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const text=await sendText(doc), subj=`[초1 준비 코치] ${r.n}차례 답 (가족 코드 ${doc.fid})`;
+    if(b.dataset.s==='mail') location.href='mailto:'+encodeURIComponent(TO).replace('%40','@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(text);
+    else if(b.dataset.s==='share'){try{await navigator.share({title:subj,text})}catch(e){}}
+    else{try{await navigator.clipboard.writeText(text);note.textContent='복사했어요. 메시지 창에 붙여 넣어 보내 주세요.'}catch(e){note.textContent='복사하지 못했어요. 메일로 보내기를 써 주세요.'}}
+  });
   return el;
+}
+function waitingCard(){
+  const wrap=document.createElement('div'); wrap.appendChild(sendPanel());
+  const el=document.createElement('div'); el.className='card fade';
+  el.innerHTML=`<h3>보낸 뒤에는</h3><p class="muted">Claude가 정리하면 다음 차례 링크가 와요. 그 링크를 이 기기에서 열면 정리와 이번 주 놀이, 다음 질문지가 여기 이어져요. 정리하는 모습이 궁금하면 예시 가족 화면을 보세요.</p><div class="copy"><button class="ghost" type="button" id="seesample">예시 가족 보기</button></div>`;
+  el.querySelector('#seesample').onclick=()=>window.__showSample();
+  wrap.appendChild(el); return wrap;
 }
 function render(){
   const rounds=(doc&&doc.rounds)||[];
@@ -206,22 +240,51 @@ function render(){
   const recs=Object.entries((doc&&doc.records)||{});
   $('rec').innerHTML=recs.length?`<table><thead><tr><th>항목</th><th>기록</th><th>날짜</th></tr></thead><tbody>${D.items.filter(i=>doc.records[i.id]).map(i=>`<tr><td class="${kind(i.id)}">${esc(itemName(i.id))}</td><td>${esc(doc.records[i.id].r)}</td><td class="date">${esc(doc.records[i.id].d)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 확인한 기록이 없어요. 두 번째 질문지부터 쌓여요.</p>';
 }
-// 이 기기 저장(체험판). 서버로 보내지 않아요.
-const LS='coach-demo-v1';
+// 이 기기 저장. 사이트 서버로는 보내지 않아요. 링크의 # 뒤는 서버로 가지 않아요.
+const LS='coach-v2', LS_OLD='coach-demo-v1', LS_TO='coach-to';
+const MARK_A='===초1코치 답 시작===', MARK_B='===초1코치 답 끝===';
+const b64u={enc:u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t);return Uint8Array.from(b,c=>c.charCodeAt(0))}};
+const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
+async function pack(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{return 'C1z.'+b64u.enc(await pipe(raw,new CompressionStream('deflate-raw')))}catch(e){}}
+  return 'C1j.'+b64u.enc(raw)}
+async function unpack(code){code=String(code).replace(/\s+/g,'');const p=code.slice(0,4);let u=b64u.dec(code.slice(4));
+  if(p==='C1z.')u=await pipe(u,new DecompressionStream('deflate-raw')); else if(p!=='C1j.') throw new Error('kind');
+  return JSON.parse(new TextDecoder().decode(u))}
+const slim=d=>{const c=JSON.parse(JSON.stringify(d));c.rounds=c.rounds.map((r,i)=>i<c.rounds.length-1?{n:r.n,a:r.a,sentAt:r.sentAt,result:r.result,resultAt:r.resultAt}:r);return c};
+const newFid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=crypto.getRandomValues(new Uint8Array(6));return [...u].map(x=>A[x%A.length]).join('')};
+const okDoc=d=>d&&d.v===1&&Array.isArray(d.rounds)&&d.rounds.every(r=>r&&typeof r.n==='number');
 const SAMPLE=await fetch('data/sample-family.json').then(r=>r.json()).catch(()=>null);
+const H=new URLSearchParams(location.hash.slice(1));
+let TO=H.get('to')||localStorage.getItem(LS_TO)||'';
+if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(TO)) TO='';
+if(TO) localStorage.setItem(LS_TO,TO);
+function localDoc(){try{return JSON.parse(localStorage.getItem(LS)||localStorage.getItem(LS_OLD))}catch(e){return null}}
+const lm=$('linkmsg');
+if(H.get('d')){
+  try{const inc=await unpack(H.get('d')); if(!okDoc(inc)) throw new Error('shape');
+    const cur=localDoc();
+    if(cur&&cur.fid&&inc.fid&&cur.fid!==inc.fid&&!confirm('이 기기에 다른 가족 기록이 있어요. 받은 링크의 기록으로 바꿀까요?')){lm.hidden=false;lm.innerHTML='<p>받은 링크는 열지 않고, 이 기기 기록을 그대로 뒀어요.</p>'}
+    else if(cur&&cur.rounds&&cur.rounds.length>inc.rounds.length){lm.hidden=false;lm.innerHTML='<p>이 기기에 더 최근 기록이 있어서 받은 링크는 그냥 넘어갔어요.</p>'}
+    else{localStorage.setItem(LS,JSON.stringify(inc));lm.hidden=false;const L=inc.rounds[inc.rounds.length-1];lm.innerHTML=`<p><b>${esc(L.n)}차례를 불러왔어요.</b> 정리와 이번 주 놀이, 새 질문지가 아래 있어요.</p>`}
+  }catch(e){lm.hidden=false;lm.innerHTML='<p>링크가 잘렸거나 바뀐 것 같아요. 받은 링크를 통째로 다시 열어 주세요.</p>'}
+}
+if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+$('demo').textContent=TO?'우리 가족 화면이에요. 답은 이 기기에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 Claude에게 가요. 이 사이트와 GitHub에는 남지 않아요.':'체험판이에요. 답은 이 기기에만 저장돼요. 보내기 뒤에 글로 복사해서 보낼 수 있어요. Claude가 정리해 주는 모습은 \'예시 가족 보기\'로 볼 수 있어요.';
 db=true;
 docRef={set:async d=>{localStorage.setItem(LS,JSON.stringify(d));doc=JSON.parse(JSON.stringify(d));snap={exists:true};render();}};
 function load(){
   if(sampleMode){doc=SAMPLE?JSON.parse(JSON.stringify(SAMPLE)):null;snap={exists:!!doc};}
-  else{try{doc=JSON.parse(localStorage.getItem(LS))}catch(e){doc=null} snap={exists:!!doc};}
+  else{doc=localDoc(); if(!okDoc(doc)) doc=null; snap={exists:!!doc};}
   render();
 }
 const bar=$('samplebar'), tg=$('sampletoggle'), tx=$('sampletext');
 const paint=()=>{bar.classList.toggle('on',sampleMode);
-  tx.textContent=sampleMode?'예시 가족 화면이에요. Claude가 두 번 정리하고 세 번째 질문지를 올린 모습이에요. 보기만 할 수 있어요.':'내 체험 화면이에요.';
-  tg.textContent=sampleMode?'내 체험으로 돌아가기':'예시 가족 보기';};
+  tx.textContent=sampleMode?'예시 가족 화면이에요. Claude가 두 번 정리하고 세 번째 질문지를 올린 모습이에요. 보기만 할 수 있어요.':'우리 가족 화면이에요.';
+  tg.textContent=sampleMode?'우리 가족 화면으로 돌아가기':'예시 가족 보기';};
 tg.onclick=()=>{sampleMode=!sampleMode; paint(); load();};
-$('reset').onclick=()=>{localStorage.removeItem(LS); sampleMode=false; paint(); load(); $('t-now').click();};
+$('reset').onclick=()=>{if(!confirm('이 기기에 남은 답과 기록을 지울까요?'))return;localStorage.removeItem(LS);localStorage.removeItem(LS_OLD); sampleMode=false; paint(); load(); $('t-now').click();};
 window.__showSample=()=>{if(!sampleMode)tg.click();window.scrollTo(0,0)};
 paint(); load();
 })();
