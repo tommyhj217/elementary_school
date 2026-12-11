@@ -152,7 +152,7 @@ function questionnaire(round,isFirst){
   const q=round.q;
   const box=document.createElement('form'); box.className='card fade';
   box.innerHTML=`<h2>${esc(q.title||('질문지 '+round.n))}</h2>${q.intro?`<p class="muted">${esc(q.intro)}</p>`:''}${q.questions.map(qHtml).join('')}
-  <button class="go" type="submit">보내기</button><p class="note" id="sendnote">보내기를 누르면 이 기기에 저장되고, 다음 화면에서 메일이나 메시지로 보낼 수 있어요.</p>`;
+  <button class="go" type="submit">다 했어요, 보내기</button><p class="note" id="sendnote">누르면 이 기기에 저장되고 메일 앱이 열려요. 메일 앱에서 보내기까지 눌러 주세요.</p>`;
   box.querySelector('.go').disabled=!db||sampleMode; if(sampleMode) box.querySelector('#sendnote').textContent='예시 가족 화면이라 보낼 수 없어요.';
   box.onsubmit=async ev=>{ev.preventDefault();
     const btn=box.querySelector('.go'), note=box.querySelector('#sendnote');
@@ -170,7 +170,7 @@ function questionnaire(round,isFirst){
       q.questions.forEach(x=>{if(x.type==='record'&&a[x.id]&&recOpts(x).indexOf(a[x.id])>=2){next.records[x.item]={r:a[x.id],d:today()}}});
     }
     if(!next.fid) next.fid=newFid();
-    try{await docRef.set(next); note.textContent='저장했어요. 아래에서 Claude에게 보내 주세요.';}
+    try{await docRef.set(next); note.textContent='저장했어요. 아래에서 Claude에게 보내 주세요.'; if(TO) openMail(next);}
     catch(e){btn.disabled=false; note.textContent='보내지 못했어요. 다시 눌러 주세요.';}
   };
   return box;
@@ -196,11 +196,15 @@ async function sendText(d){
   const r=d.rounds[d.rounds.length-1];
   return `[초1 준비 코치] ${r.n}차례 답 (가족 코드 ${d.fid})\n\n고른 답\n${answerText(d)}\n\n아래 부분은 Claude가 읽는 곳이에요. 지우지 말고 그대로 보내 주세요.\n${MARK_A}\n${await pack(slim(d))}\n${MARK_B}\n`;
 }
+async function openMail(d){
+  const r=d.rounds[d.rounds.length-1], subj=`[초1 준비 코치] ${r.n}차례 답 (가족 코드 ${d.fid})`;
+  location.href='mailto:'+encodeURIComponent(TO).replace('%40','@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(await sendText(d));
+}
 function sendPanel(){
   const el=document.createElement('div'); el.className='card wait fade';
   const r=doc.rounds[doc.rounds.length-1];
-  el.innerHTML=`<h2>Claude에게 보내 주세요</h2>
-  <p>아래 버튼 하나로 보내면 돼요. Claude가 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요.</p>
+  el.innerHTML=`<h2>아직 Claude에게 가지 않았어요</h2>
+  <p>답은 이 기기에 저장돼 있어요. ${TO?'<b>메일로 보내기</b>를 누르고, 메일 앱에서 <b>보내기</b>까지 눌러야':'아래 버튼으로 보내야'} Claude에게 가요. 메일을 이미 보냈다면 이 화면은 그대로 둬도 돼요.</p>
   <div class="copy">${TO?'<button class="go" type="button" data-s="mail">메일로 보내기</button>':''}
   ${navigator.share?'<button class="ghost" type="button" data-s="share">메시지로 보내기</button>':''}
   <button class="ghost" type="button" data-s="copy">글로 복사하기</button></div>
