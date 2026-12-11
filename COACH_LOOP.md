@@ -30,8 +30,22 @@ Supabase 프로젝트 `daoygdmxayyonqbvxhdu` (서울). "초1 준비 코치 질�
 - 저장소: `coach_families(fid, doc)`, `coach_members(email, fid)`. 구조는 `supabase/coach.sql`. 행 보안 규칙으로 초대된 메일 주소만 자기 가족 문서를 읽고 `doc`만 고칠 수 있어요.
 - Claude는 Supabase 연결(커넥터)로 SQL을 실행해요. 비밀 키는 쓰지 않고 저장소에도 넣지 않아요. 공개 키(publishable/anon)만 설정 파일에 넣어요.
   - 처음 한 번: 프로젝트를 만들고 `supabase/coach.sql`을 적용, 주소와 공개 키를 `data/coach-config.json`에 넣고 배포.
-  - 사용자가 Supabase 화면의 Authentication > URL Configuration에서 Site URL을 `https://tommyhj217.github.io/elementary_school/coach.html`로 바꿔요 (메일 링크가 이 주소로 돌아오게).
+  - 아래 '주인이 한 번만 할 설정'을 해요.
   - 새 가족 초대: `python3 tools/coach_codec.py invite --email <부모 주소> [--doc fam.json]` 이 만든 SQL을 실행. 기존 메일 방식 기록이 있으면 `--doc`으로 옮겨요.
   - 정리할 때: `select fid, doc from coach_families where (doc->'rounds'->-1->'a') is not null and (doc->'rounds'->-1->'result') = 'null'::jsonb;` 로 답이 온 가족을 찾고,
     위와 같은 원칙으로 결과와 다음 차례를 쓴 뒤 `python3 tools/coach_codec.py save fam.json` 이 만든 SQL을 실행해요. 부모는 같은 화면에서 이어 봐요.
 - 무료 요금제는 1주일 넘게 안 쓰면 잠들 수 있어요(Supabase 화면에서 다시 깨움). 기본 메일 발송은 한 시간에 몇 통으로 제한돼요.
+
+### 주인이 한 번만 할 설정 (Supabase 화면, Claude 연결로는 못 바꿈)
+알려진 문제 (2026-12-11): 처음 로그인 메일의 링크를 누르면 `localhost`로 가서 "사이트에 연결할 수 없습니다"가 나왔어요.
+Supabase 기본 Site URL이 `http://localhost:3000`이고, 우리 주소가 허용 목록에 없어서예요. 메일 확인 자체는 됐어요.
+부모마다 할 일이 아니라, 프로젝트 주인이 한 번만 바꾸면 모든 부모에게 해결돼요.
+
+1. Authentication > URL Configuration
+   - Site URL: `https://tommyhj217.github.io/elementary_school/coach.html`
+   - Redirect URLs에 같은 주소 추가
+2. (권장) Authentication > Emails의 "Magic Link"와 "Confirm signup" 내용에 `<p>들어오는 숫자: {{ .Token }}</p>` 한 줄 추가
+   - 메일 앱 안 브라우저로 링크가 열려 다른 브라우저에 로그인되는 일을 피하고, 부모가 숫자만 넣으면 돼요.
+
+설정 전에도 들어오는 길: coach.html 로그인 카드의 "메일 속 링크가 안 열릴 때" 칸에
+메일 속 링크(길게 눌러 주소 복사)나, `localhost` 오류 화면의 주소를 통째로 붙여 넣으면 들어와요.

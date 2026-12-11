@@ -319,20 +319,43 @@ function loginCard(){
   f.innerHTML=`<h2>메일 주소로 들어오기</h2><p class="muted">초대받은 메일 주소를 넣으면 들어오는 링크가 메일로 가요. 비밀번호는 없어요.</p>
   <div class="q"><label class="t" for="em">메일 주소</label><input class="txt" id="em" type="email" autocomplete="email" required></div>
   <button class="go" type="submit">들어오는 링크 받기</button>
-  <div class="q" id="codebox" hidden><label class="t" for="otp">메일에 숫자가 적혀 있으면 여기 넣어도 돼요</label><input class="txt" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><div class="copy"><button class="ghost" type="button" id="otpgo">확인</button></div></div>
+  <div class="q" id="codebox"><label class="t" for="otp">메일 속 링크가 안 열릴 때</label>
+  <p class="muted">메일에 적힌 숫자를 넣거나, 메일 속 버튼을 길게 눌러 <b>링크 주소 복사</b> 뒤 여기 붙여 넣어요. 링크를 눌렀다가 '사이트에 연결할 수 없습니다'가 나왔다면 그 화면 위쪽 주소를 통째로 복사해 붙여 넣어도 돼요.</p>
+  <input class="txt" id="otp" autocomplete="one-time-code" placeholder="숫자나 링크"><div class="copy"><button class="ghost" type="button" id="otpgo">들어가기</button></div></div>
   <p class="note" id="lnote">${cloudErr==='link'?'링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요.':cloudErr==='load'?'로그인 기능을 불러오지 못했어요. 새로고침해 주세요.':''}</p>`;
   const note=f.querySelector('#lnote'), em=f.querySelector('#em');
+  em.value=localStorage.getItem('coach-email')||'';
   f.onsubmit=async ev=>{ev.preventDefault(); const email=em.value.trim().toLowerCase(); if(!email) return;
     if(!sb){note.textContent='로그인 기능을 불러오지 못했어요. 새로고침해 주세요.';return}
     const b=f.querySelector('.go'); b.disabled=true; note.textContent='보내는 중이에요…';
     const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
     b.disabled=false;
     if(error){note.textContent=error.status===429?'메일을 너무 자주 보냈어요. 조금 뒤에 다시 해 주세요.':'메일을 보내지 못했어요. 주소를 확인해 주세요.';return}
-    note.textContent='메일함을 확인해 주세요. 메일 속 링크를 누르면 들어와요. 메일이 안 보이면 스팸함도 봐 주세요.'; f.querySelector('#codebox').hidden=false;};
-  f.querySelector('#otpgo').onclick=async()=>{const token=f.querySelector('#otp').value.trim(); if(!token) return;
-    const {data,error}=await sb.auth.verifyOtp({email:em.value.trim().toLowerCase(),token,type:'email'});
-    if(error){note.textContent='숫자가 맞지 않거나 시간이 지났어요. 다시 받아 주세요.';return}
-    USER=data.user; await startCloud();};
+    localStorage.setItem('coach-email',email);
+    note.textContent='메일함을 확인해 주세요. 메일 속 링크를 누르면 들어와요. 처음 한 번은 "Confirm your email" 메일이 와요. 메일이 안 보이면 스팸함도 봐 주세요.';};
+  f.querySelector('#otpgo').onclick=async()=>{
+    const raw=f.querySelector('#otp').value.trim(); if(!raw||!sb) return;
+    note.textContent='확인하는 중이에요…';
+    let res;
+    try{
+      if(/^\d{6,10}$/.test(raw)){
+        const email=(em.value.trim()||localStorage.getItem('coach-email')||'').toLowerCase();
+        if(!email){note.textContent='위에 메일 주소도 넣어 주세요.';return}
+        res=await sb.auth.verifyOtp({email,token:raw,type:'email'});
+      } else {
+        // 메일 앱이 링크를 한 번 감싸도 찾을 수 있게, 풀어서 값만 찾아요.
+        let t=raw; for(let i=0;i<3;i++){try{const d=decodeURIComponent(t); if(d===t) break; t=d}catch(e){break}}
+        const g=k=>{const m=t.match(new RegExp('[?&#]'+k+'=([^&#\\s]+)'));return m?m[1]:null};
+        const at=g('access_token'), rt=g('refresh_token'), th=g('token_hash')||g('token'), ty=g('type')||'email';
+        if(!/^https?:\/\//.test(t)) throw new Error('shape');
+        if(at&&rt) res=await sb.auth.setSession({access_token:at,refresh_token:rt});
+        else if(th) res=await sb.auth.verifyOtp({token_hash:th,type:['signup','magiclink','email','invite'].includes(ty)?ty:'email'});
+        else if(g('error')||g('error_code')){note.textContent='링크가 만료됐거나 이미 쓰였어요. 위에서 다시 받아 주세요.';return}
+        else {note.textContent='들어가는 정보가 없는 주소예요. 메일 속 링크를 복사해 주세요.';return}
+      }
+    }catch(e){note.textContent='숫자나 링크 모양이 아니에요. 다시 붙여 넣어 주세요.';return}
+    if(res.error||!res.data||!(res.data.user||res.data.session)){note.textContent='링크나 숫자가 만료됐거나 이미 쓰였어요. 위에서 다시 받아 주세요.';return}
+    USER=(res.data.user)||(res.data.session&&res.data.session.user); await startCloud();};
   return f;
 }
 async function startCloud(){
