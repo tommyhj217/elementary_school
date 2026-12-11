@@ -20,3 +20,17 @@
 ## 지키는 것
 - 실제 가족의 답, 풀어낸 JSON, 링크를 저장소·이슈에 올리지 않아요. 작업 파일은 저장소 밖(비공개 프로젝트 폴더)에 둬요.
 - 아이 이름, 사진, 유치원, 주소, 생년월일은 받지 않아요.
+
+## 로그인 방식 (Supabase, 짧은 주소)
+`data/coach-config.json`에 Supabase 주소와 공개 키를 넣으면 `coach.html`이 메일 주소 로그인으로 바뀌어요. 링크는 `coach.html` 하나뿐이에요.
+비어 있으면 위의 메일 방식 그대로예요.
+
+- 부모: 초대받은 메일 주소를 넣고 메일로 온 링크(또는 숫자)로 들어와요. 비밀번호 없음. 답은 보내기를 누르면 바로 저장돼요.
+- 저장소: `coach_families(fid, doc)`, `coach_members(email, fid)`. 구조는 `supabase/coach.sql`. 행 보안 규칙으로 초대된 메일 주소만 자기 가족 문서를 읽고 `doc`만 고칠 수 있어요.
+- Claude는 Supabase 연결(커넥터)로 SQL을 실행해요. 비밀 키는 쓰지 않고 저장소에도 넣지 않아요. 공개 키(publishable/anon)만 설정 파일에 넣어요.
+  - 처음 한 번: 프로젝트를 만들고 `supabase/coach.sql`을 적용, 주소와 공개 키를 `data/coach-config.json`에 넣고 배포.
+  - 사용자가 Supabase 화면의 Authentication > URL Configuration에서 Site URL을 `https://tommyhj217.github.io/elementary_school/coach.html`로 바꿔요 (메일 링크가 이 주소로 돌아오게).
+  - 새 가족 초대: `python3 tools/coach_codec.py invite --email <부모 주소> [--doc fam.json]` 이 만든 SQL을 실행. 기존 메일 방식 기록이 있으면 `--doc`으로 옮겨요.
+  - 정리할 때: `select fid, doc from coach_families where (doc->'rounds'->-1->'a') is not null and (doc->'rounds'->-1->'result') = 'null'::jsonb;` 로 답이 온 가족을 찾고,
+    위와 같은 원칙으로 결과와 다음 차례를 쓴 뒤 `python3 tools/coach_codec.py save fam.json` 이 만든 SQL을 실행해요. 부모는 같은 화면에서 이어 봐요.
+- 무료 요금제는 1주일 넘게 안 쓰면 잠들 수 있어요(Supabase 화면에서 다시 깨움). 기본 메일 발송은 한 시간에 몇 통으로 제한돼요.

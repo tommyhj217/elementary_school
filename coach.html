@@ -65,6 +65,8 @@ ul.seen{padding-left:20px;margin:6px 0}
 .samplebar[hidden]{display:none}
 .topnav{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px}
 .topnav a{font-size:14px;font-weight:700;color:var(--ink)}
+input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.acct{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:0 0 16px}
 .demo{background:light-dark(#fff3c4,#3a3008);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
 </style></head><body>
 <header class="band"><div class="wrap">
@@ -79,20 +81,20 @@ ul.seen{padding-left:20px;margin:6px 0}
 <button role="tab" id="t-help" aria-selected="false">쓰는 법</button>
 </nav></div></header>
 <main><div class="wrap">
-<p class="demo" id="demo"></p><div class="card" id="linkmsg" hidden></div>
+<p class="demo" id="demo"></p><div class="acct" id="acct" hidden><span id="accttext"></span><button class="ghost" type="button" id="signout">나가기</button></div><div class="card" id="linkmsg" hidden></div>
 <section id="v-now"><div class="samplebar" id="samplebar"><span id="sampletext"></span><button class="ghost" type="button" id="sampletoggle"></button></div><div class="card" id="status"><p class="muted">불러오는 중이에요…</p></div><div id="now"></div></section>
 <section id="v-plays" hidden><div class="filters" id="filters"></div><div id="plays"></div></section>
 <section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수나 단계로 바꾸지 않아요.</p><div id="rec"></div></div></section>
 <section id="v-help" hidden><div class="card"><h2>이렇게 써요</h2>
 <ol><li>이번 차례 질문지에 답하고 <b>보내기</b>를 눌러요. 3분이면 돼요.</li>
-<li>보내기를 누른 뒤 <b>메일로 보내기</b>나 <b>메시지로 보내기</b>로 답을 보내요.</li>
-<li>Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요. 그 링크를 같은 기기에서 열면 여기 이어져요.</li>
+<li id="h2">보내기를 누른 뒤 <b>메일로 보내기</b>나 <b>메시지로 보내기</b>로 답을 보내요.</li>
+<li id="h3">Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요. 그 링크를 같은 기기에서 열면 여기 이어져요.</li>
 <li>놀이는 하루 10분. 아이가 싫어하면 바로 멈춰요.</li>
 <li>다음 질문지에서 "이런 모습이 보였나요?"에 답하면 그게 기록이 돼요.</li></ol>
 <h3>지키는 약속</h3>
 <ul><li>점수, 등수, 또래 비교, 진단을 하지 않아요.</li><li>기록 탭에는 '도와주면 해요'처럼 본 모습만 남아요. '아직 안 보였어요'는 남기지 않아요.</li><li>'학교에서 배워요' 내용은 몰라도 괜찮아요.</li><li>아이 이름, 사진, 유치원, 주소, 생년월일은 적지 마세요.</li></ul>
-<h3>답은 어디로 가나요?</h3><p>답은 이 기기의 브라우저에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 가요. 이 사이트와 GitHub에는 남지 않아요. 받은 링크 안에도 기록이 들어 있으니 다른 사람에게 보내지 마세요.</p>
-<p class="note">'처음부터 다시'를 누르면 이 기기에 남은 답이 지워져요.</p>
+<h3>답은 어디로 가나요?</h3><p id="hwhere">답은 이 기기의 브라우저에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 가요. 이 사이트와 GitHub에는 남지 않아요. 받은 링크 안에도 기록이 들어 있으니 다른 사람에게 보내지 마세요.</p>
+<p class="note" id="resetnote">'처음부터 다시'를 누르면 이 기기에 남은 답이 지워져요.</p>
 <button class="ghost" type="button" id="reset">처음부터 다시</button></div></section>
 </div></main>
 <script>
@@ -152,7 +154,7 @@ function questionnaire(round,isFirst){
   const q=round.q;
   const box=document.createElement('form'); box.className='card fade';
   box.innerHTML=`<h2>${esc(q.title||('질문지 '+round.n))}</h2>${q.intro?`<p class="muted">${esc(q.intro)}</p>`:''}${q.questions.map(qHtml).join('')}
-  <button class="go" type="submit">다 했어요, 보내기</button><p class="note" id="sendnote">누르면 이 기기에 저장되고 메일 앱이 열려요. 메일 앱에서 보내기까지 눌러 주세요.</p>`;
+  <button class="go" type="submit">다 했어요, 보내기</button><p class="note" id="sendnote">${CLOUD?'누르면 바로 Claude에게 가요.':'누르면 이 기기에 저장되고 메일 앱이 열려요. 메일 앱에서 보내기까지 눌러 주세요.'}</p>`;
   box.querySelector('.go').disabled=!db||sampleMode; if(sampleMode) box.querySelector('#sendnote').textContent='예시 가족 화면이라 보낼 수 없어요.';
   box.onsubmit=async ev=>{ev.preventDefault();
     const btn=box.querySelector('.go'), note=box.querySelector('#sendnote');
@@ -169,8 +171,8 @@ function questionnaire(round,isFirst){
       next.records=next.records||{};
       q.questions.forEach(x=>{if(x.type==='record'&&a[x.id]&&recOpts(x).indexOf(a[x.id])>=2){next.records[x.item]={r:a[x.id],d:today()}}});
     }
-    if(!next.fid) next.fid=newFid();
-    try{await docRef.set(next); note.textContent='저장했어요. 아래에서 Claude에게 보내 주세요.'; if(TO) openMail(next);}
+    if(CLOUD&&FAM) next.fid=FAM.fid; else if(!next.fid) next.fid=newFid();
+    try{await docRef.set(next); if(CLOUD) return; note.textContent='저장했어요. 아래에서 Claude에게 보내 주세요.'; if(TO) openMail(next);}
     catch(e){btn.disabled=false; note.textContent='보내지 못했어요. 다시 눌러 주세요.';}
   };
   return box;
@@ -221,7 +223,9 @@ function sendPanel(){
   return el;
 }
 function waitingCard(){
-  const wrap=document.createElement('div'); wrap.appendChild(sendPanel());
+  const wrap=document.createElement('div');
+  if(CLOUD){const c=document.createElement('div');c.className='card wait fade';c.innerHTML=`<h2>Claude에게 보냈어요</h2><p>Claude가 읽고 정리하면 정리와 이번 주 놀이, 다음 질문지가 이 화면에 이어져요. 같은 메일 주소로 들어오면 다른 기기에서도 볼 수 있어요.</p>`;wrap.appendChild(c);return wrap}
+  wrap.appendChild(sendPanel());
   const el=document.createElement('div'); el.className='card fade';
   el.innerHTML=`<h3>보낸 뒤에는</h3><p class="muted">Claude가 정리하면 다음 차례 링크가 와요. 그 링크를 이 기기에서 열면 정리와 이번 주 놀이, 다음 질문지가 여기 이어져요. 정리하는 모습이 궁금하면 예시 가족 화면을 보세요.</p><div class="copy"><button class="ghost" type="button" id="seesample">예시 가족 보기</button></div>`;
   el.querySelector('#seesample').onclick=()=>window.__showSample();
@@ -260,7 +264,19 @@ const slim=d=>{const c=JSON.parse(JSON.stringify(d));c.rounds=c.rounds.map((r,i)
 const newFid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=crypto.getRandomValues(new Uint8Array(6));return [...u].map(x=>A[x%A.length]).join('')};
 const okDoc=d=>d&&d.v===1&&Array.isArray(d.rounds)&&d.rounds.every(r=>r&&typeof r.n==='number');
 const SAMPLE=await fetch('data/sample-family.json').then(r=>r.json()).catch(()=>null);
-const H=new URLSearchParams(location.hash.slice(1));
+// 로그인 모드: data/coach-config.json에 Supabase 주소와 공개 키가 있으면 메일 주소로 들어와요.
+// 가족 기록은 로그인한 가족만 읽고 쓸 수 있어요(supabase/coach.sql의 행 보안 규칙). 이 저장소에는 남지 않아요.
+const CFG=await fetch('data/coach-config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const CLOUD=!!(CFG&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.supabaseUrl||'')&&CFG.supabaseKey);
+let sb=null,USER=null,FAM=null,cloudErr='';
+if(CLOUD){
+  try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb=createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'implicit',persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}});
+    const {data}=await sb.auth.getSession(); USER=data.session?data.session.user:null;
+  }catch(e){cloudErr='load'}
+  const eh=new URLSearchParams(location.hash.slice(1)); if(eh.get('error_description')||eh.get('error')) cloudErr='link';
+}
+const H=new URLSearchParams(CLOUD?'':location.hash.slice(1));
 let TO=H.get('to')||localStorage.getItem(LS_TO)||'';
 if(!/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(TO)) TO='';
 if(TO) localStorage.setItem(LS_TO,TO);
@@ -274,12 +290,62 @@ if(H.get('d')){
     else{localStorage.setItem(LS,JSON.stringify(inc));lm.hidden=false;const L=inc.rounds[inc.rounds.length-1];lm.innerHTML=`<p><b>${esc(L.n)}차례를 불러왔어요.</b> 정리와 이번 주 놀이, 새 질문지가 아래 있어요.</p>`}
   }catch(e){lm.hidden=false;lm.innerHTML='<p>링크가 잘렸거나 바뀐 것 같아요. 받은 링크를 통째로 다시 열어 주세요.</p>'}
 }
+if(CLOUD&&/(^|[#&])d=C1/.test(location.hash)){lm.hidden=false;lm.innerHTML='<p>이제는 링크 대신 메일 주소로 들어와요. 아래에서 들어오면 지금까지 기록이 이어져요.</p>'}
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-$('demo').textContent=TO?'우리 가족 화면이에요. 답은 이 기기에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 Claude에게 가요. 이 사이트와 GitHub에는 남지 않아요.':'체험판이에요. 답은 이 기기에만 저장돼요. 보내기 뒤에 글로 복사해서 보낼 수 있어요. Claude가 정리해 주는 모습은 \'예시 가족 보기\'로 볼 수 있어요.';
+if(CLOUD){
+  $('demo').textContent='로그인한 가족만 볼 수 있는 화면이에요. 답은 보내기를 누르면 바로 Claude에게 가요. 아이 이름은 적지 마세요.';
+  $('h2').innerHTML='<b>보내기</b>를 누르면 바로 Claude에게 가요.';
+  $('h3').innerHTML='Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 <b>이 화면에</b> 올려 드려요. 같은 메일 주소로 들어오면 어느 기기에서나 이어져요.';
+  $('hwhere').textContent='답과 기록은 로그인한 가족만 읽을 수 있는 비공개 저장소에 저장되고, Claude가 정리하려고 읽어요. 이 사이트와 GitHub에는 남지 않아요.';
+  $('reset').hidden=true; $('resetnote').hidden=true;
+} else $('demo').textContent=TO?'우리 가족 화면이에요. 답은 이 기기에 저장되고, 보내기 뒤에 고른 메일이나 메시지로만 Claude에게 가요. 이 사이트와 GitHub에는 남지 않아요.':'체험판이에요. 답은 이 기기에만 저장돼요. 보내기 뒤에 글로 복사해서 보낼 수 있어요. Claude가 정리해 주는 모습은 \'예시 가족 보기\'로 볼 수 있어요.';
 db=true;
-docRef={set:async d=>{localStorage.setItem(LS,JSON.stringify(d));doc=JSON.parse(JSON.stringify(d));snap={exists:true};render();}};
+docRef={set:async d=>{
+  if(CLOUD){const {data,error}=await sb.from('coach_families').update({doc:d,updated_at:new Date().toISOString()}).eq('fid',FAM.fid).select('fid');
+    if(error||!data||!data.length) throw error||new Error('none'); FAM.doc=JSON.parse(JSON.stringify(d));}
+  else localStorage.setItem(LS,JSON.stringify(d));
+  doc=JSON.parse(JSON.stringify(d));snap={exists:true};render();}};
+function gate(){
+  $('stamps').innerHTML=''; $('status').hidden=true; $('rec').innerHTML='<p class="muted">들어오면 기록이 보여요.</p>';
+  const now=$('now'); now.innerHTML=''; const acct=$('acct');
+  if(!USER){acct.hidden=true; now.appendChild(loginCard()); return}
+  acct.hidden=false; $('accttext').textContent=(USER.email||'')+'(으)로 들어왔어요';
+  const c=document.createElement('div'); c.className='card fade';
+  c.innerHTML=cloudErr==='fetch'?'<h2>기록을 불러오지 못했어요</h2><p>잠시 뒤 새로고침해 주세요.</p>':`<h2>아직 초대되지 않은 메일 주소예요</h2><p>이 링크를 보내 준 분께 이 메일 주소(${esc(USER.email||'')})를 알려 주세요. 초대되면 다시 들어오시면 돼요.</p>`;
+  now.appendChild(c);
+}
+function loginCard(){
+  const f=document.createElement('form'); f.className='card fade';
+  f.innerHTML=`<h2>메일 주소로 들어오기</h2><p class="muted">초대받은 메일 주소를 넣으면 들어오는 링크가 메일로 가요. 비밀번호는 없어요.</p>
+  <div class="q"><label class="t" for="em">메일 주소</label><input class="txt" id="em" type="email" autocomplete="email" required></div>
+  <button class="go" type="submit">들어오는 링크 받기</button>
+  <div class="q" id="codebox" hidden><label class="t" for="otp">메일에 숫자가 적혀 있으면 여기 넣어도 돼요</label><input class="txt" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><div class="copy"><button class="ghost" type="button" id="otpgo">확인</button></div></div>
+  <p class="note" id="lnote">${cloudErr==='link'?'링크가 만료됐거나 이미 쓰였어요. 다시 받아 주세요.':cloudErr==='load'?'로그인 기능을 불러오지 못했어요. 새로고침해 주세요.':''}</p>`;
+  const note=f.querySelector('#lnote'), em=f.querySelector('#em');
+  f.onsubmit=async ev=>{ev.preventDefault(); const email=em.value.trim().toLowerCase(); if(!email) return;
+    if(!sb){note.textContent='로그인 기능을 불러오지 못했어요. 새로고침해 주세요.';return}
+    const b=f.querySelector('.go'); b.disabled=true; note.textContent='보내는 중이에요…';
+    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+    b.disabled=false;
+    if(error){note.textContent=error.status===429?'메일을 너무 자주 보냈어요. 조금 뒤에 다시 해 주세요.':'메일을 보내지 못했어요. 주소를 확인해 주세요.';return}
+    note.textContent='메일함을 확인해 주세요. 메일 속 링크를 누르면 들어와요. 메일이 안 보이면 스팸함도 봐 주세요.'; f.querySelector('#codebox').hidden=false;};
+  f.querySelector('#otpgo').onclick=async()=>{const token=f.querySelector('#otp').value.trim(); if(!token) return;
+    const {data,error}=await sb.auth.verifyOtp({email:em.value.trim().toLowerCase(),token,type:'email'});
+    if(error){note.textContent='숫자가 맞지 않거나 시간이 지났어요. 다시 받아 주세요.';return}
+    USER=data.user; await startCloud();};
+  return f;
+}
+async function startCloud(){
+  if(!USER||!sb){FAM=null; load(); return}
+  const {data,error}=await sb.from('coach_families').select('fid,doc').order('fid').limit(1);
+  if(error){cloudErr='fetch';FAM=null}else{cloudErr='';FAM=data&&data[0]||null}
+  load();
+}
 function load(){
   if(sampleMode){doc=SAMPLE?JSON.parse(JSON.stringify(SAMPLE)):null;snap={exists:!!doc};}
+  else if(CLOUD){ if(!USER||!FAM){doc=null;snap={exists:false};gate();return}
+    $('acct').hidden=false; $('accttext').textContent=(USER.email||'')+'(으)로 들어왔어요';
+    doc=JSON.parse(JSON.stringify(FAM.doc||{})); if(!okDoc(doc)) doc={v:1,fid:FAM.fid,records:{},rounds:[]}; snap={exists:doc.rounds.length>0}; }
   else{doc=localDoc(); if(!okDoc(doc)) doc=null; snap={exists:!!doc};}
   render();
 }
@@ -290,7 +356,9 @@ const paint=()=>{bar.classList.toggle('on',sampleMode);
 tg.onclick=()=>{sampleMode=!sampleMode; paint(); load();};
 $('reset').onclick=()=>{if(!confirm('이 기기에 남은 답과 기록을 지울까요?'))return;localStorage.removeItem(LS);localStorage.removeItem(LS_OLD); sampleMode=false; paint(); load(); $('t-now').click();};
 window.__showSample=()=>{if(!sampleMode)tg.click();window.scrollTo(0,0)};
-paint(); load();
+$('signout').onclick=async()=>{if(sb) await sb.auth.signOut(); USER=null; FAM=null; sampleMode=false; paint(); load();};
+if(CLOUD&&sb) sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s&&(!USER||USER.id!==s.user.id)){USER=s.user;startCloud()}});
+paint(); if(CLOUD) await startCloud(); else load();
 })();
 </script>
 </body></html>

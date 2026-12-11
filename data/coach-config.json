@@ -1,0 +1,5 @@
+{
+  "_설명": "비어 있으면 메일로 주고받는 방식, 채우면 메일 주소 로그인 방식이에요. supabaseKey는 공개용(publishable/anon) 키만 넣어요. 비밀 키(service_role)는 절대 넣지 않아요.",
+  "supabaseUrl": "",
+  "supabaseKey": ""
+}
