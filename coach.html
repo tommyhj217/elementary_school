@@ -67,16 +67,19 @@ ul.seen{padding-left:20px;margin:6px 0}
 .topnav a{font-size:14px;font-weight:700;color:var(--ink)}
 input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
 .acct{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:0 0 16px}
+.done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ghost.did{border-color:var(--su);color:var(--su)}
+.kidcard{border-left:6px solid var(--su)}
 .demo{background:light-dark(#fff3c4,#3a3008);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
 </style></head><body>
 <header class="band"><div class="wrap">
-<nav class="topnav"><a href="./">처음</a><a href="review.html">검토용 카드</a><a href="feedback.html">의견과 답장</a></nav>
+<nav class="topnav"><a href="./">처음</a><a href="games.html">아이 놀이터</a><a href="review.html">검토용 카드</a><a href="feedback.html">의견과 답장</a></nav>
 <h1>초1 준비 코치</h1>
 <p class="sub">질문지에 답해 보내면, Claude가 읽고 정리해서 다음 차례를 올려 드려요. 시험이 아니라 관찰이에요.</p>
 <div class="stamps" id="stamps" aria-label="차례"></div>
 <nav class="tabs" role="tablist">
 <button role="tab" id="t-now" aria-selected="true">이번 차례</button>
-<button role="tab" id="t-plays" aria-selected="false">놀이 26</button>
+<button role="tab" id="t-plays" aria-selected="false">놀이</button>
 <button role="tab" id="t-rec" aria-selected="false">기록</button>
 <button role="tab" id="t-help" aria-selected="false">쓰는 법</button>
 </nav></div></header>
@@ -84,12 +87,14 @@ input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--l
 <p class="demo" id="demo"></p><div class="acct" id="acct" hidden><span id="accttext"></span><button class="ghost" type="button" id="signout">나가기</button></div><div class="card" id="linkmsg" hidden></div>
 <section id="v-now"><div class="samplebar" id="samplebar"><span id="sampletext"></span><button class="ghost" type="button" id="sampletoggle"></button></div><div class="card" id="status"><p class="muted">불러오는 중이에요…</p></div><div id="now"></div></section>
 <section id="v-plays" hidden><div class="filters" id="filters"></div><div id="plays"></div></section>
-<section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수나 단계로 바꾸지 않아요.</p><div id="rec"></div></div></section>
+<section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수나 단계로 바꾸지 않아요.</p><div id="rec"></div></div><div class="card" id="logcard" hidden><h2>놀이한 날</h2><p class="muted">'오늘 했어요'를 누른 놀이와 아이 놀이터에서 끝낸 놀이예요. 맞고 틀린 것은 남지 않아요.</p><div id="logs"></div></div></section>
 <section id="v-help" hidden><div class="card"><h2>이렇게 써요</h2>
 <ol><li>이번 차례 질문지에 답하고 <b>보내기</b>를 눌러요. 3분이면 돼요.</li>
 <li id="h2">보내기를 누른 뒤 <b>메일로 보내기</b>나 <b>메시지로 보내기</b>로 답을 보내요.</li>
 <li id="h3">Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요. 그 링크를 같은 기기에서 열면 여기 이어져요.</li>
-<li>놀이는 하루 10분. 아이가 싫어하면 바로 멈춰요.</li>
+<li>놀이는 하루 10분. 아이가 싫어하면 바로 멈춰요. 놀이 탭의 <b>몸으로</b>를 누르면 몸을 움직이는 놀이만 보여요.</li>
+<li>이번 주 놀이를 했으면 <b>오늘 했어요</b>를 눌러요. Claude가 다음 차례를 정리할 때 봐요.</li>
+<li><a href="games.html">아이 놀이터</a>에서는 아이가 화면으로 한글 소리와 수를 가지고 놀아요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</li>
 <li>다음 질문지에서 "이런 모습이 보였나요?"에 답하면 그게 기록이 돼요.</li></ol>
 <h3>지키는 약속</h3>
 <ul><li>점수, 등수, 또래 비교, 진단을 하지 않아요.</li><li>기록 탭에는 '도와주면 해요'처럼 본 모습만 남아요. '아직 안 보였어요'는 남기지 않아요.</li><li>'학교에서 배워요' 내용은 몰라도 괜찮아요.</li><li>아이 이름, 사진, 유치원, 주소, 생년월일은 적지 마세요.</li></ul>
@@ -123,14 +128,20 @@ let db=null,docRef=null,snap=null,doc=null,tab='now',placeF='전체',sampleMode=
 const TABS=['now','plays','rec','help'];
 TABS.forEach(t=>$('t-'+t).onclick=()=>{tab=t;TABS.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});});
 // 놀이 목록
-function playCard(p,why){return `<div class="card play fade"><h3>${esc(p.id)} ${esc(p.n)}</h3>${why?`<p>${esc(why)}</p>`:''}
-<div class="chips">${p.it.map(i=>`<span class="chip ${kind(i)}">${esc(itemName(i))}</span>`).join('')}</div>
+function playCard(p,why,extra){return `<div class="card play fade"><h3>${esc(p.id)} ${esc(p.n)}</h3>${why?`<p>${esc(why)}</p>`:''}
+<div class="chips">${p.body?'<span class="chip">몸 놀이</span>':''}${p.it.map(i=>`<span class="chip ${kind(i)}">${esc(itemName(i))}</span>`).join('')}</div>
 <ol>${p.sp.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-<dl class="meta"><dt>준비물</dt><dd>${esc(p.pr)}</dd><dt>안전</dt><dd>${esc(p.sf)}</dd><dt>싫어하면</dt><dd>${esc(p.ds)}</dd><dt>장소</dt><dd>${esc(p.pl.replace(',',', '))}</dd></dl></div>`}
+<dl class="meta"><dt>시간</dt><dd>${esc(p.tm||'10분쯤')}</dd><dt>준비물</dt><dd>${esc(p.pr)}</dd><dt>안전</dt><dd>${esc(p.sf)}</dd><dt>싫어하면</dt><dd>${esc(p.ds)}</dd><dt>장소</dt><dd>${esc(p.pl.split(',').join(', '))}</dd></dl>${extra||''}</div>`}
+// 아이 놀이터(games.html)의 놀이와 이어지는 항목
+const GAMES=[{id:'first',t:'첫소리 친구',it:['한7']},{id:'word',t:'낱말 짝꿍',it:['한9']},{id:'count',t:'콕콕 세기',it:['수2','수3']},{id:'dots',t:'반짝 점',it:['수4']},{id:'next',t:'개구리 징검다리',it:['수10','수11']}];
+const GAMENAME=Object.fromEntries(GAMES.map(g=>[g.id,g.t]));
+let LOG=[];
+const didToday=id=>LOG.some(e=>e.k==='play'&&e.id===id&&e.d===today());
 function drawPlays(){
-  $('filters').innerHTML=['전체','집','밖','차'].map(f=>`<button class="ghost" aria-pressed="${f===placeF}" data-f="${f}">${f}</button>`).join('');
+  $('t-plays').textContent='놀이 '+D.plays.length;
+  $('filters').innerHTML=['전체','몸','집','밖','차'].map(f=>`<button class="ghost" aria-pressed="${f===placeF}" data-f="${f}">${f==='몸'?'몸으로':f}</button>`).join('');
   $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{placeF=b.dataset.f;drawPlays()});
-  $('plays').innerHTML=D.plays.filter(p=>placeF==='전체'||p.pl.split(',').includes(placeF)).map(p=>playCard(p)).join('');
+  $('plays').innerHTML=D.plays.filter(p=>placeF==='전체'||(placeF==='몸'?p.body:p.pl.split(',').includes(placeF))).map(p=>playCard(p)).join('');
 }
 drawPlays();
 // 질문지
@@ -183,8 +194,23 @@ function resultCard(r){
   ${(res.seen&&res.seen.length)?`<h3>아이가 즐기거나 해 보려 한 장면</h3><ul class="seen">${res.seen.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
   ${res.note?`<p class="note">${esc(res.note)}</p>`:''}`;
   const wrap=document.createElement('div'); wrap.appendChild(el);
-  if(res.plays&&res.plays.length){const h=document.createElement('h2');h.textContent='이번 주 놀이';h.style.margin='24px 0 12px';wrap.appendChild(h);
-    res.plays.forEach(x=>{const p=PLAY[x.id]; if(p){const d=document.createElement('div');d.innerHTML=playCard(p,x.why);wrap.appendChild(d.firstElementChild)}});}
+  const canLog=CLOUD&&FAM&&!sampleMode, week=(res.plays||[]).filter(x=>PLAY[x.id]);
+  const add=html=>{const d=document.createElement('div');d.innerHTML=html;wrap.appendChild(d.firstElementChild)};
+  const head=t=>{const h=document.createElement('h2');h.textContent=t;h.style.margin='24px 0 12px';wrap.appendChild(h)};
+  const doneBtn=id=>canLog?`<div class="done-row"><button class="ghost${didToday(id)?' did':''}" type="button" data-done="${esc(id)}"${didToday(id)?' disabled':''}>${didToday(id)?'오늘 했어요 ✓':'오늘 했어요'}</button></div>`:'';
+  if(week.length){head('이번 주 놀이'); week.forEach(x=>add(playCard(PLAY[x.id],x.why,doneBtn(x.id))));}
+  // 이번 주 놀이와 같은 항목을 몸으로 해 보는 놀이. 이번 주 놀이에 없는 것만, 두 개까지.
+  const want=new Set(week.flatMap(x=>PLAY[x.id].it)); Object.keys((doc&&doc.records)||{}).forEach(i=>want.add(i));
+  const have=new Set(week.map(x=>x.id));
+  const body=D.plays.filter(p=>p.body&&!have.has(p.id)).map(p=>[p,p.it.filter(i=>want.has(i)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+  if(body.length){head('몸으로도 해 보기'); body.forEach(p=>add(playCard(p,'이번 주 놀이와 같은 걸 몸을 움직이며 해 봐요.',doneBtn(p.id))));}
+  const gs=GAMES.filter(g=>g.it.some(i=>want.has(i))), gl=(gs.length?gs:GAMES).slice(0,3);
+  add(`<div class="card kidcard fade"><h3>아이와 화면 놀이 5분</h3><p>아이 옆에 앉아 <b>${gl.map(g=>esc(g.t)).join(', ')}</b>를 해 보세요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</p><div class="copy"><a class="go" style="width:auto;text-decoration:none;display:inline-flex;align-items:center" href="games.html">아이 놀이터 열기</a></div></div>`);
+  wrap.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true; b.textContent='남기는 중…';
+    const {error}=await sb.rpc('coach_log_add',{p_fid:FAM.fid,p_kind:'play',p_id:b.dataset.done});
+    if(error){b.disabled=false;b.textContent='다시 눌러 주세요';return}
+    LOG.push({k:'play',id:b.dataset.done,d:today()}); FAM.log=LOG; b.classList.add('did'); b.textContent='오늘 했어요 ✓'; drawLog();});
   return wrap;
 }
 function answerText(d){
@@ -231,6 +257,12 @@ function waitingCard(){
   el.querySelector('#seesample').onclick=()=>window.__showSample();
   wrap.appendChild(el); return wrap;
 }
+function drawLog(){
+  const card=$('logcard'), show=CLOUD&&FAM&&!sampleMode; card.hidden=!show; if(!show) return;
+  const by={}; LOG.slice(-120).forEach(e=>{(by[e.d]=by[e.d]||[]).push(e.k==='play'?(PLAY[e.id]?e.id+' '+PLAY[e.id].n:e.id):'놀이터 · '+(GAMENAME[e.id]||e.id))});
+  const days=Object.keys(by).sort().reverse().slice(0,14);
+  $('logs').innerHTML=days.length?`<table><tbody>${days.map(d=>`<tr><td class="date">${esc(d)}</td><td>${[...new Set(by[d])].map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 없어요. 이번 주 놀이에서 \'오늘 했어요\'를 누르거나 아이 놀이터에서 놀면 여기 쌓여요.</p>';
+}
 function render(){
   const rounds=(doc&&doc.rounds)||[];
   $('stamps').innerHTML=rounds.length?rounds.map((r,i)=>`<span class="stamp ${i===rounds.length-1?'on':''}">${esc(r.n)}차례${r.result?' · 정리됨':r.a?' · 보냄':''}</span>`).join(''):'<span class="stamp on">1차례</span>';
@@ -246,6 +278,7 @@ function render(){
     if(!last.a){const h=document.createElement('div');h.style.marginTop='24px';h.appendChild(questionnaire(last,false));now.appendChild(h)}
   }
   const recs=Object.entries((doc&&doc.records)||{});
+  drawLog();
   $('rec').innerHTML=recs.length?`<table><thead><tr><th>항목</th><th>기록</th><th>날짜</th></tr></thead><tbody>${D.items.filter(i=>doc.records[i.id]).map(i=>`<tr><td class="${kind(i.id)}">${esc(itemName(i.id))}</td><td>${esc(doc.records[i.id].r)}</td><td class="date">${esc(doc.records[i.id].d)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 확인한 기록이 없어요. 두 번째 질문지부터 쌓여요.</p>';
 }
 // 이 기기 저장. 사이트 서버로는 보내지 않아요. 링크의 # 뒤는 서버로 가지 않아요.
@@ -306,7 +339,7 @@ docRef={set:async d=>{
   else localStorage.setItem(LS,JSON.stringify(d));
   doc=JSON.parse(JSON.stringify(d));snap={exists:true};render();}};
 function gate(){
-  $('stamps').innerHTML=''; $('status').hidden=true; $('rec').innerHTML='<p class="muted">들어오면 기록이 보여요.</p>';
+  $('stamps').innerHTML=''; $('status').hidden=true; $('rec').innerHTML='<p class="muted">들어오면 기록이 보여요.</p>'; $('logcard').hidden=true; LOG=[];
   const now=$('now'); now.innerHTML=''; const acct=$('acct');
   if(!USER){acct.hidden=true; now.appendChild(loginCard()); return}
   acct.hidden=false; $('accttext').textContent=(USER.email||'')+'(으)로 들어왔어요';
@@ -360,8 +393,9 @@ function loginCard(){
 }
 async function startCloud(){
   if(!USER||!sb){FAM=null; load(); return}
-  const {data,error}=await sb.from('coach_families').select('fid,doc').order('fid').limit(1);
+  const {data,error}=await sb.from('coach_families').select('fid,doc,log').order('fid').limit(1);
   if(error){cloudErr='fetch';FAM=null}else{cloudErr='';FAM=data&&data[0]||null}
+  LOG=FAM&&Array.isArray(FAM.log)?FAM.log:[];
   load();
 }
 function load(){

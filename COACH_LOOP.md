@@ -34,6 +34,12 @@ Supabase 프로젝트 `daoygdmxayyonqbvxhdu` (서울). "초1 준비 코치 질�
   - 새 가족 초대: `python3 tools/coach_codec.py invite --email <부모 주소> [--doc fam.json]` 이 만든 SQL을 실행. 기존 메일 방식 기록이 있으면 `--doc`으로 옮겨요.
   - 정리할 때: `select fid, doc from coach_families where (doc->'rounds'->-1->'a') is not null and (doc->'rounds'->-1->'result') = 'null'::jsonb;` 로 답이 온 가족을 찾고,
     위와 같은 원칙으로 결과와 다음 차례를 쓴 뒤 `python3 tools/coach_codec.py save fam.json` 이 만든 SQL을 실행해요. 부모는 같은 화면에서 이어 봐요.
+- 놀이 기록 `coach_families.log` (2026-12-11부터): 부모가 이번 주 놀이에서 누른 '오늘 했어요'(`k:"play"`, 놀이 id)와
+  아이 놀이터 `games.html`에서 끝낸 놀이(`k:"game"`: first, word, count, dots, next)가 `{k, id, d}`로 쌓여요. 맞고 틀린 것과 시간은 없어요.
+  쓰기는 `coach_log_add(fid, kind, id)` 함수로만 되고, 부모는 `log`를 직접 고칠 수 없어요. 최근 300개만 남아요.
+  - 정리할 때 `select fid, doc, log ...`로 같이 읽고, 한 놀이가 있으면 "이번 주에 놀8을 두 번 하셨어요"처럼 사실만 돌려줘요. 안 한 걸 탓하지 않아요.
+- 놀이 3개를 고를 때 하나는 몸 놀이(`plays.json`에서 `"body": true`)로 해요. 집이 좁거나 아래층이 걱정된다고 하면 조용한 몸 놀이로 골라요.
+  coach.html은 이번 주 놀이와 같은 항목의 몸 놀이 두 개와 아이 놀이터를 알아서 함께 보여 줘요.
 - 무료 요금제는 1주일 넘게 안 쓰면 잠들 수 있어요(Supabase 화면에서 다시 깨움). 기본 메일 발송은 한 시간에 몇 통으로 제한돼요.
 
 ### 주인이 한 번만 할 설정 (Supabase 화면, Claude 연결로는 못 바꿈)
