@@ -41,7 +41,8 @@
 .die .cover{position:absolute;inset:0;border-radius:24px;background:var(--band);display:flex;align-items:center;justify-content:center;font:400 60px/1 Jua,sans-serif;color:var(--ink)}
 .stones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto}
 .stone{aspect-ratio:1;border-radius:50%;background:light-dark(#dfe7e7,#2a3436);display:flex;align-items:center;justify-content:center;font:400 26px/1 Jua,sans-serif;position:relative;color:var(--ink)}
-.stone.here::after{content:"🐸";position:absolute;top:-14px;font-size:34px}
+.stone.here{background:var(--band)}
+.stone.here::after{content:"🐸";position:absolute;right:-8px;bottom:-12px;font-size:28px}
 .stone.hint{box-shadow:0 0 0 4px var(--band)}
 .end .big{font-size:96px}
 .bodyplay{text-align:left;border-left:6px solid var(--band);margin-top:16px}
@@ -150,7 +151,9 @@ $('menu').onclick=ev=>{const b=ev.target.closest('[data-g]');if(b)start(GAMES.fi
 const stickers=[];
 const paintStickers=()=>{$('stickers').textContent=stickers.length?'오늘 모은 스티커 '+stickers.join(''):''};
 
-let G=null,turn=0,busy=false;
+let G=null,turn=0,busy=false,lastQ='';
+// 같은 문제가 바로 이어서 나오지 않게 해요.
+const fresh=(make,key)=>{let v,k,i=0;do{v=make();k=key(v)}while(k===lastQ&&++i<20);lastQ=k;return v};
 const stage=$('stage');
 $('back').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('game').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
 function dots(){$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<turn?'on':''}"></i>`).join('')}
@@ -163,7 +166,7 @@ function bindOpts(fn){stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{i
 
 // 1. 첫소리 친구 (한7)
 function firstRound(){
-  const cs=Object.keys(SOUND);const c=pick(cs);
+  const cs=Object.keys(SOUND);const c=fresh(()=>pick(cs),x=>'f'+x);
   const same=shuffle(W.filter(x=>x.c===c));const target=same[0],answer=same[1];
   const others=shuffle(cs.filter(k=>FAM[k]!==FAM[c]));const d1=pick(W.filter(x=>x.c===others[0])),d2=pick(W.filter(x=>x.c===others[1]));
   const opts=shuffle([answer,d1,d2]);
@@ -178,7 +181,7 @@ function firstRound(){
 }
 // 2. 낱말 짝꿍 (한9)
 function wordRound(){
-  const w=pick(SEEN);const ds=shuffle(SEEN.filter(x=>x!==w&&x[0]!==w[0])).slice(0,2);const opts=shuffle([w,...ds]);
+  const w=fresh(()=>pick(SEEN),x=>'w'+x);const ds=shuffle(SEEN.filter(x=>x!==w&&x[0]!==w[0])).slice(0,2);const opts=shuffle([w,...ds]);
   stage.innerHTML=`<div class="big pop" aria-hidden="true">${PIC[w]}</div>
   <p class="prompt">이 그림 이름이 적힌 카드는 어디 있을까?</p><button class="say" type="button" id="again">🔊 다시 듣기</button>
   <div class="opts">${opts.map(o=>optBtn(esc(o),o,'wordonly')).join('')}</div><p class="msg" id="msg" aria-live="polite"></p>`;
@@ -189,7 +192,7 @@ function wordRound(){
 }
 // 3. 콕콕 세기 (수2, 수3)
 function countRound(){
-  const n=3+rnd(6),e=pick(['🍎','🐤','⭐','🚗','🐟','🍓','🎈','🐞']);let k=0;
+  const n=fresh(()=>3+rnd(6),x=>'c'+x),e=pick(['🍎','🐤','⭐','🚗','🐟','🍓','🎈','🐞']);let k=0;
   stage.innerHTML=`<p class="prompt">하나씩 콕 눌러서 세어 볼까?</p><div class="field" id="field">${Array.from({length:n},(_,i)=>`<button class="thing" type="button" aria-label="${i+1}번째 그림">${e}</button>`).join('')}</div>
   <div id="ask"></div><p class="msg" id="msg" aria-live="polite"></p>`;
   say('하나씩 콕 눌러서 세어 볼까?');
@@ -206,7 +209,7 @@ function countRound(){
 // 4. 반짝 점 (수4)
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
 function dotsRound(){
-  const n=1+rnd(5);let shown=0;
+  const n=fresh(()=>1+rnd(5),x=>'d'+x);let shown=0;
   const opts=shuffle([n,...shuffle([1,2,3,4,5].filter(x=>x!==n)).slice(0,2)]);
   stage.innerHTML=`<p class="prompt">주사위 점을 잘 봐요!</p><div class="die" id="die">${Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i></i>':'<span></span>').join('')}<div class="cover" id="cover" hidden>?</div></div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="say" type="button" id="peek">👀 다시 보기</button></div>
@@ -219,7 +222,7 @@ function dotsRound(){
 }
 // 5. 개구리 징검다리 (수10)
 function nextRound(){
-  const at=1+rnd(9),n=at+1;
+  const at=fresh(()=>1+rnd(9),x=>'n'+x),n=at+1;
   const opts=shuffle([n,...shuffle([at-1,at+2,at+3].filter(x=>x>0&&x<=11&&x!==at)).slice(0,2)]);
   stage.innerHTML=`<div class="stones" id="stones">${Array.from({length:10},(_,i)=>`<div class="stone ${i+1===at?'here':''}" data-s="${i+1}">${i+1}</div>`).join('')}</div>
   <p class="prompt" style="margin-top:18px">개구리가 ${at}에 있어요. 다음 돌은 몇 번일까?</p><button class="say" type="button" id="again">🔊 다시 듣기</button>
