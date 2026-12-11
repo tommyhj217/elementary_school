@@ -22,7 +22,7 @@ create or replace function public.coach_my_fids() returns setof text
 language sql stable security definer set search_path = public as $$
   select fid from public.coach_members where email = lower(auth.jwt() ->> 'email')
 $$;
-revoke all on function public.coach_my_fids() from public;
+revoke all on function public.coach_my_fids() from public, anon;
 grant execute on function public.coach_my_fids() to authenticated;
 
 drop policy if exists "가족 읽기" on public.coach_families;
