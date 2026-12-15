@@ -78,6 +78,7 @@ input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--l
 .stepname{font-weight:700}.stepsee{display:block;font-size:14px;color:var(--muted);margin-top:2px}
 .tag{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .ans{white-space:pre-wrap}
+.askrow{border-top:1px solid #e5e1d8;padding-top:10px;margin-top:10px}.askrow .qq{font-weight:600}.wait{color:#9a6b00}
 .week td{vertical-align:top}
 .demo{background:light-dark(#fff3c4,#3a3008);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
 </style></head><body>
@@ -242,7 +243,15 @@ const useCloudDoc=()=>!!(CLOUD&&FAM&&!sampleMode);
 const WD=['일','월','화','수','목','금','토'];
 const dayLabel=(d,i)=>i===0?'오늘':i===1?'내일':(+d.slice(5,7))+'/'+(+d.slice(8,10))+'('+WD[new Date(d+'T00:00:00Z').getUTCDay()]+')';
 const ro=n=>n+([3,6].includes(n)?'으로':'로');
-let coachMsg='', AI_STATE=null;
+let coachMsg='', AI_STATE=null, ASKS=null;
+// AI 코치 키가 없으면(not_configured) 질문을 coach_asks에 '기다림'으로 남기고, Claude가 읽고 답을 적어요(COACH_LOOP.md).
+const queueMode=()=>useCloudDoc()&&AI_STATE==='off';
+async function loadAsks(){if(!useCloudDoc()||!sb){ASKS=[];return}
+  const {data,error}=await sb.from('coach_asks').select('id,kind,q,status,answer,created_at,answered_at').eq('fid',FAM.fid).order('created_at',{ascending:false}).limit(10);
+  ASKS=error?[]:(data||[]);}
+async function addAsk(kind,q,base){const {error}=await sb.rpc('coach_ask_add',{p_fid:FAM.fid,p_kind:kind,p_q:q,p_base:{han:base.han,su:base.su}});
+  if(!error){await loadAsks(); return 'ok'} return /too_many/.test(error.message||'')?'too_many':'fail'}
+const pendingPlan=()=>(ASKS||[]).some(a=>a.kind==='plan'&&a.status==='pending');
 function baseNow(){return E.currentBase(LAD,doc,(CLOUD&&!sampleMode)?null:localBase())}
 const clampLv=(G,lv)=>Math.max(0,Math.min(G.lv.length-1,(+lv||1)-1));
 // AI 코치가 짠 이번 주 놀이(doc.week)에서 오늘 몫을 찾아요. 7일이 지나면 쓰지 않아요.
@@ -329,6 +338,7 @@ function weekCard(base){
   <table class="week"><tbody>${W.rows.map((r,i)=>`<tr><td class="date">${esc(dayLabel(r.d,i))}</td><td>${r.games.map(([G,lv])=>`<a href="${gameHref(G.id,lv)}">${esc(G.e||'')} ${esc(G.t)} ${lv+1}단계</a>`).join('<br>')}${r.body?`<br><span class="muted">몸으로: ${esc(r.body.n)}</span>`:''}${r.why?`<br><span class="muted">${esc(r.why)}</span>`:''}</td></tr>`).join('')}</tbody></table>
   <div class="copy"><button class="ghost" type="button" data-plan>${W.ai?'AI 코치에게 다시 짜기':'AI 코치에게 이번 주 놀이 짜기'}</button></div><p class="note" data-n></p>`;
   const btn=el.querySelector('[data-plan]'), note=el.querySelector('[data-n]');
+  if(pendingPlan()) note.textContent='Claude 코치에게 이번 주 놀이를 부탁해 뒀어요. 코치가 짜면 이 표가 바뀌어요.';
   btn.onclick=async()=>{
     if(!useCloudDoc()){note.textContent=sampleMode?'예시 가족 화면이라 짤 수 없어요.':'AI 코치는 메일 주소로 들어온 가족에게 열려요. 지금은 위 규칙 놀이를 써 주세요.';return}
     btn.disabled=true; note.textContent='코치가 이번 주 놀이를 짜는 중이에요. 30초쯤 걸려요…';
@@ -337,13 +347,17 @@ function weekCard(base){
       const next=JSON.parse(JSON.stringify(doc)); next.week={at:E.kstToday(),by:'ai',base:{han:base.han,su:base.su},note:String(r.data.note||'').slice(0,400),days:r.data.days.slice(0,7)};
       coachMsg='AI 코치가 이번 주 놀이를 새로 짰어요.';
       try{await docRef.set(next)}catch(e){btn.disabled=false; note.textContent='짠 놀이를 저장하지 못했어요. 다시 눌러 주세요.'}
+    } else if(queueMode()){
+      if(pendingPlan()){btn.disabled=false; note.textContent='이미 부탁해 뒀어요. 코치가 짜면 이 표가 바뀌어요.'; return}
+      const st=await addAsk('plan','',base); btn.disabled=false;
+      note.textContent=st==='ok'?'Claude 코치에게 이번 주 놀이를 부탁했어요. 코치가 짜면 이 표가 바뀌어요. 그동안은 위 표대로 놀아요.':st==='too_many'?'기다리는 부탁이 많아요. 코치가 답한 뒤에 다시 눌러 주세요.':'부탁을 남기지 못했어요. 다시 눌러 주세요.';
     } else {btn.disabled=false; note.textContent=errText(r.err)+' 위 표는 규칙으로 짠 놀이예요.'}
   };
   return el;
 }
 function aiNote(){
   if(!useCloudDoc()) return sampleMode?'예시 가족 화면에서는 규칙 코치가 답해요.':'지금은 정해 둔 규칙으로 답해요. AI 코치는 메일 주소로 들어온 가족에게 열려요.';
-  if(AI_STATE==='off') return '지금은 정해 둔 규칙으로 답해요. AI 코치가 연결되면 더 자세히 답해요.';
+  if(AI_STATE==='off') return 'Claude 코치가 질문을 읽고 직접 답해요. 답은 조금 뒤에 아래에 떠요.';
   return '질문과 아이 계단, 놀이 기록이 답을 만드는 AI 서비스로 가요. 아이 이름이나 사는 곳은 적지 마세요.';
 }
 function errText(code){
@@ -367,12 +381,23 @@ function askCard(base){
   const el=document.createElement('form'); el.className='card coachcard fade';
   el.innerHTML=`<div class="owlsay"><span class="o" aria-hidden="true">🦉</span><div><h2 style="margin-top:0">코치에게 묻기</h2><p class="muted">놀이하다 막힌 점, 아이가 싫어하는 것, 다음에 할 것을 물어보세요.</p></div></div>
   <div class="q"><label class="t" for="askq">궁금한 점</label><textarea id="askq" maxlength="400" placeholder="예: 받침 있는 글자를 어려워해요. 어떻게 놀아 주면 좋을까요?"></textarea></div>
-  <button class="go" type="submit">물어보기</button><p class="note" data-n>${esc(aiNote())}</p><div data-a></div>`;
+  <button class="go" type="submit">물어보기</button><p class="note" data-n>${esc(aiNote())}</p><div data-a></div><div data-h></div>`;
+  const hist=el.querySelector('[data-h]'); drawAsks(hist);
   el.onsubmit=async ev=>{ev.preventDefault();
     const q=el.querySelector('#askq').value.trim(); if(!q) return;
     const btn=el.querySelector('.go'), note=el.querySelector('[data-n]'), out=el.querySelector('[data-a]');
     btn.disabled=true; note.textContent='코치가 생각하는 중이에요…'; out.innerHTML='';
     const r=await callCoach({mode:'ask',q,base:{han:base.han,su:base.su}});
+    if(!r.data&&queueMode()){
+      const st=await addAsk('ask',q,base); btn.disabled=false;
+      if(st==='ok'){el.querySelector('#askq').value=''; note.textContent='Claude 코치에게 질문을 남겼어요. 답은 조금 뒤에 아래 \'코치와 나눈 이야기\'에 떠요.';
+        const rc=E.ruleCoach(q,{lad:LAD,plays:D.plays,base});
+        out.innerHTML=`<p class="muted" style="margin-top:12px">답을 기다리는 동안 먼저 해 볼 만한 놀이예요.</p>`;
+        rc.plays.slice(0,2).forEach(id=>{const d=document.createElement('div'); d.innerHTML=playCard(PLAY[id],'',doneHtml(id)); out.appendChild(d.firstElementChild)});
+        bindDone(out); drawAsks(hist);}
+      else note.textContent=st==='too_many'?'답을 기다리는 질문이 많아요. 코치가 답한 뒤에 다시 물어봐 주세요.':'질문을 남기지 못했어요. 다시 눌러 주세요.';
+      return;
+    }
     btn.disabled=false;
     let text,ids,games=[],who;
     if(r.data&&r.data.answer){text=String(r.data.answer); ids=(r.data.plays||[]).filter(id=>PLAY[id]).slice(0,3);
@@ -386,7 +411,22 @@ function askCard(base){
   };
   return el;
 }
+function drawAsks(box){
+  if(!box||!useCloudDoc()) return;
+  const A=ASKS||[]; if(!A.length){box.innerHTML='';return}
+  const dt=t=>{const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()};
+  box.innerHTML=`<h3 style="margin-top:18px">코치와 나눈 이야기</h3>`+A.map(a=>{
+    const ans=a.answer||{}, head=a.kind==='plan'?'이번 주 놀이를 짜 달라고 했어요.':a.q;
+    if(a.status!=='answered') return `<div class="askrow"><p class="qq">${esc(dt(a.created_at))} ${esc(head)}</p><p class="wait">Claude 코치가 읽고 답할 거예요.</p></div>`;
+    const games=(ans.games||[]).map(g=>[E.game(LAD,g&&g.id),g&&g.lv]).filter(x=>x[0]).slice(0,3);
+    const plays=(ans.plays||[]).filter(id=>PLAY[id]).slice(0,3);
+    return `<div class="askrow"><p class="qq">${esc(dt(a.created_at))} ${esc(head)}</p><div class="owlsay"><span class="o" aria-hidden="true">🦉</span><p class="ans">${esc(String(ans.answer||ans.note||''))}</p></div>
+      ${games.length?`<div class="copy">${games.map(([G,lv])=>gameBtn(G,clampLv(G,lv))).join('')}</div>`:''}
+      ${plays.map(id=>miniPlay(PLAY[id],'같이 해 봐요')).join('')}</div>`}).join('');
+  bindDone(box);
+}
 function drawCoach(){
+  if(useCloudDoc()&&ASKS===null){ASKS=[]; (async()=>{await loadAsks(); if(AI_STATE===null) await callCoach({mode:'ping'}); if(tab==='coach') drawCoach()})()}
   const box=$('coach'); if(!box) return;
   if(CLOUD&&!sampleMode&&!FAM){box.innerHTML='<div class="card"><p class="muted">들어오면 코치 칸이 열려요. 이번 차례 탭에서 메일 주소로 들어와 주세요.</p></div>';return}
   const base=baseNow(), sug=E.suggestBase(LAD,doc);

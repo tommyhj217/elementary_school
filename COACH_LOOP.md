@@ -68,3 +68,21 @@ Supabase 기본 Site URL이 `http://localhost:3000`이고, 우리 주소가 허�
 
 설정 전에도 들어오는 길: coach.html 로그인 카드의 "메일 속 링크가 안 열릴 때" 칸에
 메일 속 링크(길게 눌러 주소 복사)나, `localhost` 오류 화면의 주소를 통째로 붙여 넣으면 들어와요.
+
+## Claude 코치 질문함 (2026-12-15부터, AI 키를 넣기 전)
+
+AI 코치 함수에 키가 없으면(`not_configured`) 코치 칸이 이렇게 움직여요.
+
+- '물어보기'를 누르면 질문이 `coach_asks` 표에 `pending`으로 남아요(`coach_ask_add`). 화면은 "Claude 코치에게 질문을 남겼어요"라고 하고, 기다리는 동안 해 볼 놀이 2개를 보여 줘요.
+- 'AI 코치에게 이번 주 놀이 짜기'를 누르면 `kind='plan'`으로 남아요.
+- 가족은 자기 줄만 읽어요. 답은 주인(Claude)만 적어요. 가족마다 기다리는 질문은 10개까지예요.
+
+주인이 "코치 질문 답해 줘"라고 하면 Claude가 이 순서로 해요.
+
+1. 기다리는 질문 읽기: `select id, fid, kind, q, base, created_at from coach_asks where status='pending' order by created_at;`
+2. 가족마다 `coach_families`의 `doc`(base, records, rounds 최근 답)와 `log`를 읽고, `data/ladder.json`, `data/plays.json`으로 그 계단에 맞는 놀이를 골라요. 싫어한 놀이(`rounds[].a.dislike`)는 빼요. 원칙은 함수의 SYSTEM과 같아요: 점수·비교·진단 없이, 하루 10분, 싫어하면 멈추기.
+3. `kind='ask'`: `answer = {answer: 3~6문장, plays: [놀id 0~3개], games: [{id, lv} 0~2개]}`로 적고 `status='answered', answered_at=now()`.
+4. `kind='plan'`: `coach_families.doc.week = {at: 오늘(KST), by: 'claude', base, note, days: 5개 [{han_game, han_lv, su_game, su_lv, body, play, why}]}`를 `jsonb_set`으로 넣고, 질문 줄은 `answer = {note}`로 답해요.
+5. 답한 뒤 주인에게 몇 건 답했는지와 한 줄 요약을 알려요. 화면은 새로고침하면 '코치와 나눈 이야기'에 답이 떠요.
+
+AI 키(ANTHROPIC_API_KEY, COACH_MODEL)를 넣으면 화면이 함수로 바로 답하고, 질문함은 쓰지 않아요.

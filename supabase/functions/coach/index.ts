@@ -66,6 +66,8 @@ Deno.serve(async (req: Request) => {
 
   let body: Any;
   try { body = await req.json(); } catch { return json(400, { error: "bad_json" }); }
+  // 화면이 AI 코치가 켜졌는지만 알아볼 때 불러요. 횟수를 세지 않아요.
+  if (body.mode === "ping") return json(200, { ok: true });
   const fid = String(body.fid || "");
   if (!/^[A-Z2-9]{6}$/.test(fid)) return json(400, { error: "bad_fid" });
   const mode = body.mode === "plan" ? "plan" : "ask";

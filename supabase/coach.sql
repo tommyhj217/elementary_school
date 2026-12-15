@@ -118,3 +118,49 @@ begin
 end $$;
 revoke all on function public.coach_ai_take(text) from public, anon;
 grant execute on function public.coach_ai_take(text) to authenticated;
+
+-- Claude 코치 질문함 (2026-12-15): AI 코치 키를 넣기 전에는 '코치에게 묻기'와 '이번 주 놀이 짜기'가
+-- 여기에 '기다림'으로 남아요. 주인이 Claude에게 "코치 질문 답해 줘"라고 하면 Claude가 읽고 답을 적어요.
+-- 부모는 자기 가족 줄만 읽고, 새 질문은 아래 함수로만 남겨요. 답은 Claude(주인)만 적어요.
+create table if not exists public.coach_asks (
+  id bigint generated always as identity primary key,
+  fid text not null references public.coach_families(fid) on delete cascade,
+  kind text not null check (kind in ('ask', 'plan')),
+  q text not null default '' check (char_length(q) <= 400),
+  base jsonb,
+  status text not null default 'pending' check (status in ('pending', 'answered')),
+  answer jsonb,
+  created_at timestamptz not null default now(),
+  answered_at timestamptz
+);
+create index if not exists coach_asks_fid on public.coach_asks(fid, created_at desc);
+alter table public.coach_asks enable row level security;
+revoke all on public.coach_asks from anon, authenticated;
+grant select on public.coach_asks to authenticated;
+drop policy if exists "가족 질문 읽기" on public.coach_asks;
+create policy "가족 질문 읽기" on public.coach_asks for select to authenticated
+  using (fid in (select public.coach_my_fids()));
+
+create or replace function public.coach_ask_add(p_fid text, p_kind text, p_q text, p_base jsonb) returns bigint
+language plpgsql volatile security definer set search_path = public as $$
+declare new_id bigint;
+begin
+  if p_fid is null or not exists (select 1 from public.coach_my_fids() f where f = p_fid) then
+    raise exception 'not your family' using errcode = '42501';
+  end if;
+  if p_kind not in ('ask', 'plan') or char_length(coalesce(p_q, '')) > 400
+     or (p_kind = 'ask' and char_length(btrim(coalesce(p_q, ''))) = 0) then
+    raise exception 'bad entry' using errcode = '22023';
+  end if;
+  if (select count(*) from public.coach_asks a where a.fid = p_fid and a.status = 'pending') >= 10 then
+    raise exception 'too_many' using errcode = 'P0001';
+  end if;
+  insert into public.coach_asks(fid, kind, q, base)
+  values (p_fid, p_kind, btrim(coalesce(p_q, '')),
+          case when jsonb_typeof(p_base) = 'object'
+               then jsonb_build_object('han', p_base->'han', 'su', p_base->'su') end)
+  returning id into new_id;
+  return new_id;
+end $$;
+revoke all on function public.coach_ask_add(text, text, text, jsonb) from public, anon;
+grant execute on function public.coach_ask_add(text, text, text, jsonb) to authenticated;
