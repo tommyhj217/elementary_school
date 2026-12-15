@@ -327,7 +327,7 @@ function weekCard(base){
   const el=document.createElement('div'); el.className='card coachcard fade'; const W=weekRows(base);
   el.innerHTML=`<h2>이번 주 놀이</h2><p class="muted">${W.ai?'AI 코치가 아이 계단과 기록을 보고 짰어요.':'아이 계단에 맞춰 날마다 돌아가며 골랐어요.'} 하루 10분이면 충분해요.</p>${W.note?`<p>${esc(W.note)}</p>`:''}
   <table class="week"><tbody>${W.rows.map((r,i)=>`<tr><td class="date">${esc(dayLabel(r.d,i))}</td><td>${r.games.map(([G,lv])=>`<a href="${gameHref(G.id,lv)}">${esc(G.e||'')} ${esc(G.t)} ${lv+1}단계</a>`).join('<br>')}${r.body?`<br><span class="muted">몸으로: ${esc(r.body.n)}</span>`:''}${r.why?`<br><span class="muted">${esc(r.why)}</span>`:''}</td></tr>`).join('')}</tbody></table>
-  <div class="copy"><button class="ghost" type="button" data-plan>${W.ai?'AI 코치에게 다시 짜 달라기':'AI 코치에게 이번 주 놀이 짜 달라기'}</button></div><p class="note" data-n></p>`;
+  <div class="copy"><button class="ghost" type="button" data-plan>${W.ai?'AI 코치에게 다시 짜기':'AI 코치에게 이번 주 놀이 짜기'}</button></div><p class="note" data-n></p>`;
   const btn=el.querySelector('[data-plan]'), note=el.querySelector('[data-n]');
   btn.onclick=async()=>{
     if(!useCloudDoc()){note.textContent=sampleMode?'예시 가족 화면이라 짤 수 없어요.':'AI 코치는 메일 주소로 들어온 가족에게 열려요. 지금은 위 규칙 놀이를 써 주세요.';return}
