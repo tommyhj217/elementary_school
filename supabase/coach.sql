@@ -45,7 +45,7 @@ grant select on public.coach_families to authenticated;
 grant update (doc, updated_at) on public.coach_families to authenticated;
 grant select on public.coach_members to authenticated;
 
--- 놀이 기록: 아이 놀이터(games.html)에서 끝낸 놀이와, 부모가 누른 '오늘 했어요'만 남아요.
+-- 놀이 기록: 아이 놀이터(games.html)에서 끝낸 놀이(게임 id, 끝낸 단계가 있으면 'count-2'처럼)와, 부모가 누른 '오늘 했어요'만 남아요.
 -- 맞았는지 틀렸는지, 걸린 시간은 남기지 않아요. 어떤 놀이를 언제 했는지만 남겨요.
 -- 쓰기는 아래 함수로만 해요. 함수가 가족을 확인하고, 날짜는 서버가 한국 날짜로 적어요.
 alter table public.coach_families add column if not exists log jsonb not null default '[]'::jsonb;
@@ -57,7 +57,7 @@ begin
   if p_fid is null or not exists (select 1 from public.coach_my_fids() f where f = p_fid) then
     raise exception 'not your family' using errcode = '42501';
   end if;
-  if not ((p_kind = 'game' and p_id ~ '^[a-z]{2,12}$') or (p_kind = 'play' and p_id ~ '^놀[0-9]{1,3}$')) then
+  if not ((p_kind = 'game' and p_id ~ '^[a-z]{2,12}(-[1-9])?$') or (p_kind = 'play' and p_id ~ '^놀[0-9]{1,3}$')) then
     raise exception 'bad entry' using errcode = '22023';
   end if;
   update public.coach_families c
@@ -74,3 +74,47 @@ begin
 end $$;
 revoke all on function public.coach_log_add(text, text, text) from public, anon;
 grant execute on function public.coach_log_add(text, text, text) to authenticated;
+
+-- AI 코치 사용량 (2026-12-15): 코치에게 묻기·놀이 다시 짜기를 할 때마다 한 번씩 세요.
+-- 가족마다 하루 몇 번, 모든 가족 합쳐 한 달 몇 번까지만 돼요. 넘으면 사이트가 규칙 코치로 답해요.
+-- 숫자는 coach_ai_limits 한 줄에서 Claude(주인)가 바꿔요. 부모는 이 표들을 읽거나 고칠 수 없어요.
+create table if not exists public.coach_ai_usage (
+  fid text not null references public.coach_families(fid) on delete cascade,
+  day date not null,
+  n   integer not null default 0,
+  primary key (fid, day)
+);
+create table if not exists public.coach_ai_limits (
+  id integer primary key check (id = 1),
+  per_family_day integer not null default 20,
+  all_month integer not null default 300
+);
+insert into public.coach_ai_limits(id) values (1) on conflict (id) do nothing;
+alter table public.coach_ai_usage  enable row level security;
+alter table public.coach_ai_limits enable row level security;
+revoke all on public.coach_ai_usage  from anon, authenticated;
+revoke all on public.coach_ai_limits from anon, authenticated;
+
+create or replace function public.coach_ai_take(p_fid text) returns integer
+language plpgsql volatile security definer set search_path = public as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date; lim record; used integer; n integer;
+begin
+  if p_fid is null or not exists (select 1 from public.coach_my_fids() f where f = p_fid) then
+    raise exception 'not your family' using errcode = '42501';
+  end if;
+  select per_family_day, all_month into lim from public.coach_ai_limits where id = 1;
+  select coalesce(sum(u.n), 0) into used from public.coach_ai_usage u
+   where u.day >= date_trunc('month', d)::date;
+  if used >= lim.all_month then
+    raise exception 'month_cap' using errcode = 'P0001';
+  end if;
+  insert into public.coach_ai_usage as u (fid, day, n) values (p_fid, d, 1)
+  on conflict (fid, day) do update set n = u.n + 1 where u.n < lim.per_family_day
+  returning u.n into n;
+  if n is null then
+    raise exception 'day_cap' using errcode = 'P0001';
+  end if;
+  return lim.per_family_day - n;
+end $$;
+revoke all on function public.coach_ai_take(text) from public, anon;
+grant execute on function public.coach_ai_take(text) to authenticated;

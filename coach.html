@@ -70,15 +70,25 @@ input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--l
 .done-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .ghost.did{border-color:var(--su);color:var(--su)}
 .kidcard{border-left:6px solid var(--su)}
+.coachcard{border-left:6px solid var(--han)}
+.owlsay{display:flex;gap:10px;align-items:flex-start}.owlsay .o{font-size:30px;line-height:1}
+.today-row{border-top:1px solid var(--line);padding:12px 0 4px}.today-row:first-of-type{border-top:0}
+.today-row h3{margin:0 0 6px}
+.gamebtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;margin:4px 0}
+.stepname{font-weight:700}.stepsee{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.tag{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.ans{white-space:pre-wrap}
+.week td{vertical-align:top}
 .demo{background:light-dark(#fff3c4,#3a3008);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
 </style></head><body>
 <header class="band"><div class="wrap">
-<nav class="topnav"><a href="./">처음</a><a href="games.html">아이 놀이터</a><a href="review.html">검토용 카드</a><a href="feedback.html">의견과 답장</a></nav>
+<nav class="topnav"><a href="./">처음</a><a href="coach.html?tab=coach">코치</a><a href="games.html">아이 놀이터</a><a href="review.html">검토용 카드</a><a href="feedback.html">의견과 답장</a></nav>
 <h1>초1 준비 코치</h1>
 <p class="sub">질문지에 답해 보내면, Claude가 읽고 정리해서 다음 차례를 올려 드려요. 시험이 아니라 관찰이에요.</p>
 <div class="stamps" id="stamps" aria-label="차례"></div>
 <nav class="tabs" role="tablist">
 <button role="tab" id="t-now" aria-selected="true">이번 차례</button>
+<button role="tab" id="t-coach" aria-selected="false">코치</button>
 <button role="tab" id="t-plays" aria-selected="false">놀이</button>
 <button role="tab" id="t-rec" aria-selected="false">기록</button>
 <button role="tab" id="t-help" aria-selected="false">쓰는 법</button>
@@ -86,15 +96,18 @@ input.txt{width:100%;font:16px/1.5 inherit;padding:12px;border:1px solid var(--l
 <main><div class="wrap">
 <p class="demo" id="demo"></p><div class="acct" id="acct" hidden><span id="accttext"></span><button class="ghost" type="button" id="signout">나가기</button></div><div class="card" id="linkmsg" hidden></div>
 <section id="v-now"><div class="samplebar" id="samplebar"><span id="sampletext"></span><button class="ghost" type="button" id="sampletoggle"></button></div><div class="card" id="status"><p class="muted">불러오는 중이에요…</p></div><div id="now"></div></section>
+<section id="v-coach" hidden><div id="coach"><div class="card"><p class="muted">불러오는 중이에요…</p></div></div></section>
 <section id="v-plays" hidden><div class="filters" id="filters"></div><div id="plays"></div></section>
-<section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수나 단계로 바꾸지 않아요.</p><div id="rec"></div></div><div class="card" id="logcard" hidden><h2>놀이한 날</h2><p class="muted">'오늘 했어요'를 누른 놀이와 아이 놀이터에서 끝낸 놀이예요. 맞고 틀린 것은 남지 않아요.</p><div id="logs"></div></div></section>
+<section id="v-rec" hidden><div class="card"><h2>지금까지 확인한 기록</h2><p class="muted">부모님이 질문지에서 고른 것만 적혀요. 점수로 바꾸지 않아요. 코치 칸의 계단은 부모님이 고른 출발점이에요.</p><div id="rec"></div></div><div class="card" id="logcard" hidden><h2>놀이한 날</h2><p class="muted">'오늘 했어요'를 누른 놀이와 아이 놀이터에서 끝낸 놀이(몇 단계까지 했는지)예요. 맞고 틀린 횟수는 남지 않아요.</p><div id="logs"></div></div></section>
 <section id="v-help" hidden><div class="card"><h2>이렇게 써요</h2>
 <ol><li>이번 차례 질문지에 답하고 <b>보내기</b>를 눌러요. 3분이면 돼요.</li>
 <li id="h2">보내기를 누른 뒤 <b>메일로 보내기</b>나 <b>메시지로 보내기</b>로 답을 보내요.</li>
 <li id="h3">Claude가 답을 읽고 정리, 이번 주 놀이, 다음 질문지를 담은 <b>다음 차례 링크</b>를 보내 드려요. 그 링크를 같은 기기에서 열면 여기 이어져요.</li>
 <li>놀이는 하루 10분. 아이가 싫어하면 바로 멈춰요. 놀이 탭의 <b>몸으로</b>를 누르면 몸을 움직이는 놀이만 보여요.</li>
 <li>이번 주 놀이를 했으면 <b>오늘 했어요</b>를 눌러요. Claude가 다음 차례를 정리할 때 봐요.</li>
-<li><a href="games.html">아이 놀이터</a>에서는 아이가 화면으로 한글 소리와 수를 가지고 놀아요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</li>
+<li><b>코치</b> 칸에서 아이가 요즘 하는 모습에 가까운 <b>출발 계단</b>을 골라요. 한글과 수가 6계단씩이고, 계단 5·6은 초1 1학기에 배우는 내용이에요. 고른 계단으로 <b>오늘의 10분</b>(화면 놀이 하나, 몸 놀이 하나)과 이번 주 놀이가 저절로 짜여요.</li>
+<li>코치 칸의 <b>코치에게 묻기</b>에 궁금한 걸 적으면 답과 맞는 놀이를 알려 드려요. AI 코치를 쓸 수 없을 때는 정해 둔 규칙으로 답하고, 그렇다고 밝혀요.</li>
+<li><a href="games.html">아이 놀이터</a>에는 화면 놀이 14개가 있어요. 놀이마다 2~4단계가 있고, 아이가 잘하면 다음 단계로, 어려워하면 쉬운 단계로 저절로 바뀌어요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</li>
 <li>다음 질문지에서 "이런 모습이 보였나요?"에 답하면 그게 기록이 돼요.</li></ol>
 <h3>지키는 약속</h3>
 <ul><li>점수, 등수, 또래 비교, 진단을 하지 않아요.</li><li>기록 탭에는 '도와주면 해요'처럼 본 모습만 남아요. '아직 안 보였어요'는 남기지 않아요.</li><li>'학교에서 배워요' 내용은 몰라도 괜찮아요.</li><li>아이 이름, 사진, 유치원, 주소, 생년월일은 적지 마세요.</li></ul>
@@ -125,16 +138,22 @@ const FIRST={title:'첫 질문지',intro:'요즘 아이 모습을 떠올리며 �
 {id:'worry',type:'text',label:'궁금하거나 마음 쓰이는 점',optional:true}]};
 let db=null,docRef=null,snap=null,doc=null,tab='now',placeF='전체',sampleMode=false,unsub=null;
 // 탭
-const TABS=['now','plays','rec','help'];
-TABS.forEach(t=>$('t-'+t).onclick=()=>{tab=t;TABS.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});});
+const TABS=['now','coach','plays','rec','help'];
+TABS.forEach(t=>$('t-'+t).onclick=()=>{tab=t;TABS.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});if(t==='coach')drawCoach();});
+const START_TAB=(location.hash==='#coach'||new URLSearchParams(location.search).get('tab')==='coach')?'coach':null;
 // 놀이 목록
 function playCard(p,why,extra){return `<div class="card play fade"><h3>${esc(p.id)} ${esc(p.n)}</h3>${why?`<p>${esc(why)}</p>`:''}
 <div class="chips">${p.body?'<span class="chip">몸 놀이</span>':''}${p.it.map(i=>`<span class="chip ${kind(i)}">${esc(itemName(i))}</span>`).join('')}</div>
 <ol>${p.sp.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
 <dl class="meta"><dt>시간</dt><dd>${esc(p.tm||'10분쯤')}</dd><dt>준비물</dt><dd>${esc(p.pr)}</dd><dt>안전</dt><dd>${esc(p.sf)}</dd><dt>싫어하면</dt><dd>${esc(p.ds)}</dd><dt>장소</dt><dd>${esc(p.pl.split(',').join(', '))}</dd></dl>${extra||''}</div>`}
 // 아이 놀이터(games.html)의 놀이와 이어지는 항목
-const GAMES=[{id:'first',t:'첫소리 친구',it:['한7']},{id:'word',t:'낱말 짝꿍',it:['한9']},{id:'count',t:'콕콕 세기',it:['수2','수3']},{id:'dots',t:'반짝 점',it:['수4']},{id:'next',t:'개구리 징검다리',it:['수10','수11']}];
+// 계단과 화면 놀이 14개(data/ladder.json), 고르는 규칙(assets/coach-engine.js).
+const E=await import('./assets/coach-engine.js?v=1');
+const LAD=await fetch('data/ladder.json',{cache:'no-cache'}).then(r=>r.json());
+const GAMES=LAD.games;
 const GAMENAME=Object.fromEntries(GAMES.map(g=>[g.id,g.t]));
+const gameLabel=id=>{const [g,lv]=String(id).split('-');return (GAMENAME[g]||g)+(lv?' '+lv+'단계':'')};
+const gameHref=(id,lv)=>'games.html?g='+encodeURIComponent(id)+'&lv='+(lv+1);
 let LOG=[];
 const didToday=id=>LOG.some(e=>e.k==='play'&&e.id===id&&e.d===today());
 function drawPlays(){
@@ -172,11 +191,11 @@ function questionnaire(round,isFirst){
     if(sampleMode){note.textContent='예시 가족 화면이라 보낼 수 없어요.';return}
     const a=readAnswers(box,q.questions);
     if(!Object.keys(a).length){note.textContent='하나 이상 골라 주세요.';return}
-    if(isFirst&&snap&&snap.exists){note.textContent='이미 시작한 기록이 있어요. 새로고침해 주세요.';return}
+    if(isFirst&&doc&&doc.rounds&&doc.rounds.length){note.textContent='이미 시작한 기록이 있어요. 새로고침해 주세요.';return}
         btn.disabled=true; note.textContent='보내는 중이에요…';
     const now=new Date().toISOString();
     let next;
-    if(isFirst){next={v:1,createdAt:now,records:{},rounds:[{n:1,q:FIRST,a,sentAt:now,result:null}]};}
+    if(isFirst){next={v:1,createdAt:now,records:{},rounds:[{n:1,q:FIRST,a,sentAt:now,result:null}]}; if(doc&&doc.base) next.base=doc.base;}
     else{
       next=JSON.parse(JSON.stringify(doc)); const r=next.rounds[next.rounds.length-1]; r.a=a; r.sentAt=now;
       next.records=next.records||{};
@@ -204,14 +223,177 @@ function resultCard(r){
   const have=new Set(week.map(x=>x.id));
   const body=D.plays.filter(p=>p.body&&!have.has(p.id)).map(p=>[p,p.it.filter(i=>want.has(i)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
   if(body.length){head('몸으로도 해 보기'); body.forEach(p=>add(playCard(p,'이번 주 놀이와 같은 걸 몸을 움직이며 해 봐요.',doneBtn(p.id))));}
-  const gs=GAMES.filter(g=>g.it.some(i=>want.has(i))), gl=(gs.length?gs:GAMES).slice(0,3);
-  add(`<div class="card kidcard fade"><h3>아이와 화면 놀이 5분</h3><p>아이 옆에 앉아 <b>${gl.map(g=>esc(g.t)).join(', ')}</b>를 해 보세요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</p><div class="copy"><a class="go" style="width:auto;text-decoration:none;display:inline-flex;align-items:center" href="games.html">아이 놀이터 열기</a></div></div>`);
+  const tp=planNow();
+  add(`<div class="card kidcard fade"><h3>아이와 화면 놀이 5분</h3><p>오늘은 이 놀이가 아이 계단에 맞아요. 다섯 번 하면 끝나고, 이어서 할 몸 놀이가 나와요.</p><div class="copy">${tp.areas.map(x=>`<a class="gamebtn" href="${gameHref(x.game.id,x.lv)}">${esc(x.game.e||'')} ${esc(x.game.t)} ${x.lv+1}단계</a>`).join('')}</div><p class="note">계단과 오늘 놀이는 <b>코치</b> 칸에서 바꿀 수 있어요.</p></div>`);
   wrap.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{
     b.disabled=true; b.textContent='남기는 중…';
     const {error}=await sb.rpc('coach_log_add',{p_fid:FAM.fid,p_kind:'play',p_id:b.dataset.done});
     if(error){b.disabled=false;b.textContent='다시 눌러 주세요';return}
     LOG.push({k:'play',id:b.dataset.done,d:today()}); FAM.log=LOG; b.classList.add('did'); b.textContent='오늘 했어요 ✓'; drawLog();});
   return wrap;
+}
+// ---------- 코치 칸 ----------
+// 출발 계단(부모가 고름) → 오늘의 10분, 이번 주 목표, 이번 주 놀이, 코치에게 묻기.
+// AI 코치(Supabase 함수 'coach')를 쓸 수 없으면 assets/coach-engine.js의 규칙으로 답하고, 그렇다고 밝혀요.
+const LS_BASE='coach-base';
+const localBase=()=>{try{return JSON.parse(localStorage.getItem(LS_BASE)||'null')}catch(e){return null}};
+const localLv=()=>{try{return JSON.parse(localStorage.getItem('games-lv')||'{}')}catch(e){return {}}};
+const useCloudDoc=()=>!!(CLOUD&&FAM&&!sampleMode);
+const WD=['일','월','화','수','목','금','토'];
+const dayLabel=(d,i)=>i===0?'오늘':i===1?'내일':(+d.slice(5,7))+'/'+(+d.slice(8,10))+'('+WD[new Date(d+'T00:00:00Z').getUTCDay()]+')';
+const ro=n=>n+([3,6].includes(n)?'으로':'로');
+let coachMsg='', AI_STATE=null;
+function baseNow(){return E.currentBase(LAD,doc,(CLOUD&&!sampleMode)?null:localBase())}
+const clampLv=(G,lv)=>Math.max(0,Math.min(G.lv.length-1,(+lv||1)-1));
+// AI 코치가 짠 이번 주 놀이(doc.week)에서 오늘 몫을 찾아요. 7일이 지나면 쓰지 않아요.
+function weekDays(){const w=doc&&doc.week; if(!w||!Array.isArray(w.days)||!/^\d{4}-\d{2}-\d{2}$/.test(w.at||'')) return null;
+  const i=Math.round((Date.parse(E.kstToday())-Date.parse(w.at))/864e5); return (i>=0&&i<w.days.length&&i<7)?{w,i}:null}
+function planNow(){
+  const base=baseNow();
+  const tp=E.todayPlan({lad:LAD,plays:D.plays,base,log:LOG,doc,today:E.kstToday(),localLv:useCloudDoc()?null:localLv()});
+  tp.bodies=[...new Map(tp.areas.filter(x=>x.body).map(x=>[x.body.id,x.body])).values()];
+  tp.sits=[...new Map(tp.areas.filter(x=>x.play).map(x=>[x.play.id,x.play])).values()];
+  const wd=weekDays();
+  if(wd){const day=wd.w.days[wd.i]||{}; tp.ai=true; tp.why=String(day.why||'');
+    tp.areas.forEach(x=>{const G=E.game(LAD,day[x.area+'_game']); if(G&&G.area===x.area){x.game=G;x.lv=clampLv(G,day[x.area+'_lv'])}});
+    const b=PLAY[day.body], p=PLAY[day.play]; if(b&&b.body) tp.bodies=[b]; if(p&&!p.body) tp.sits=[p];}
+  return tp;
+}
+function doneHtml(id){if(!useCloudDoc()) return ''; const d=didToday(id);
+  return `<div class="done-row"><button class="ghost${d?' did':''}" type="button" data-done="${esc(id)}"${d?' disabled':''}>${d?'오늘 했어요 ✓':'오늘 했어요'}</button></div>`}
+function bindDone(root){root.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true; b.textContent='남기는 중…';
+  const {error}=await sb.rpc('coach_log_add',{p_fid:FAM.fid,p_kind:'play',p_id:b.dataset.done});
+  if(error){b.disabled=false;b.textContent='다시 눌러 주세요';return}
+  LOG.push({k:'play',id:b.dataset.done,d:today()}); FAM.log=LOG; b.classList.add('did'); b.textContent='오늘 했어요 ✓'; drawLog();})}
+const miniPlay=(p,label)=>`<details class="today-row"><summary><b>${esc(label)}</b> ${esc(p.id)} ${esc(p.n)}${p.body?' <span class="tag">몸 놀이</span>':''}</summary><ol>${p.sp.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="muted">준비물: ${esc(p.pr)}<br>싫어하면: ${esc(p.ds)}</p></details>${doneHtml(p.id)}`;
+const gameBtn=(G,lv)=>`<a class="gamebtn" href="${gameHref(G.id,lv)}">${esc(G.e||'🎮')} ${esc(G.t)} ${lv+1}단계</a>`;
+async function saveBase(b,note){
+  if(sampleMode){if(note) note.textContent='예시 가족 화면이라 바꿀 수 없어요.'; return false}
+  const nb={han:b.han,su:b.su};
+  localStorage.setItem(LS_BASE,JSON.stringify(nb));
+  if(useCloudDoc()){
+    const next=JSON.parse(JSON.stringify(doc)); next.base={...nb,at:E.kstToday()}; if(!next.fid) next.fid=FAM.fid;
+    // 계단을 바꾸면 AI가 예전 계단으로 짠 이번 주 놀이는 접어요.
+    if(next.week&&next.week.base&&(next.week.base.han!==nb.han||next.week.base.su!==nb.su)) delete next.week;
+    try{await docRef.set(next)}catch(e){if(note) note.textContent='저장하지 못했어요. 다시 눌러 주세요.'; return false}
+  } else drawCoach();
+  return true;
+}
+function baseCard(base,sug){
+  const el=document.createElement('form'); el.className='card coachcard fade';
+  const area=a=>{const A=E.area(LAD,a);
+    return `<fieldset class="q"><legend>${esc(A.name)}</legend>${A.steps.map(s=>`<label class="opt"><input type="radio" name="b-${a}" value="${s.n}"${base[a]===s.n?' checked':''}><span><span class="stepname">계단 ${s.n}. ${esc(s.t)}</span>${!base.chosen&&s.n===sug[a]?'<span class="tag">질문지 답으로 고른 곳</span>':''}<span class="stepsee">${esc(s.see)}</span></span></label>`).join('')}
+    <label class="opt"><input type="radio" name="b-${a}" value="0"><span><span class="stepname">잘 모르겠어요</span><span class="stepsee">계단 1부터 시작해요. 놀다 보면 코치가 다음 계단을 권해요.</span></span></label></fieldset>`};
+  el.innerHTML=`<h2>출발 계단</h2>${base.chosen?`<p>지금은 <b>한글 계단 ${base.han}</b>, <b>수 계단 ${base.su}</b>에서 놀아요.</p>`
+    :`<p>아이가 요즘 <b>혼자 하거나 조금 도와주면 하는 모습</b>에 가장 가까운 계단을 골라 주세요. 시험이 아니라 어디서부터 같이 놀지 정하는 거예요.</p><p class="note">질문지 답을 보고 한글 계단 ${sug.han}, 수 계단 ${sug.su}를 먼저 골라 뒀어요.</p>`}
+  <details${base.chosen?'':' open'}><summary class="muted">${base.chosen?'계단 바꾸기':'계단 모두 보기'}</summary>${area('han')}${area('su')}
+  <p class="note">계단 5·6은 초1 1학기에 배우는 내용이에요. 지금 몰라도 괜찮아요.</p><button class="go" type="submit">이 계단으로 시작해요</button></details><p class="note" data-n></p>`;
+  el.onsubmit=async ev=>{ev.preventDefault(); const note=el.querySelector('[data-n]'), btn=el.querySelector('.go');
+    const v=a=>{const c=el.querySelector(`input[name="b-${a}"]:checked`); const n=c?+c.value:base[a]; return n>=1?n:1};
+    btn.disabled=true; note.textContent='저장하는 중이에요…'; coachMsg='출발 계단을 저장했어요. 아이 놀이터도 이 계단에 맞춰 시작해요.';
+    if(!await saveBase({han:v('han'),su:v('su')},note)){btn.disabled=false; coachMsg=''}};
+  return el;
+}
+function todayCard(tp){
+  const el=document.createElement('div'); el.className='card coachcard fade';
+  el.innerHTML=`<h2>오늘의 10분</h2>${coachMsg?`<p class="note"><b>${esc(coachMsg)}</b></p>`:''}
+  <p class="muted">${tp.ai?'AI 코치가 이번 주에 짠 오늘 몫이에요.':'아이 계단과 놀이 기록으로 고른 오늘 놀이예요.'} 화면 놀이 5분, 몸 놀이 5분이면 충분해요. 아이가 싫어하면 멈춰요.</p>${tp.why?`<p>${esc(tp.why)}</p>`:''}
+  ${tp.areas.map(x=>`<div class="today-row"><h3>${esc(E.AREA_NAME[x.area])} · 계단 ${x.step.n} ${esc(x.step.t)}</h3>${gameBtn(x.game,x.lv)}<p class="muted">${esc(x.game.lv[x.lv]||'')}</p></div>`).join('')}
+  ${tp.bodies.map(p=>miniPlay(p,'몸으로')).join('')}${tp.sits.map(p=>miniPlay(p,'같이 앉아서')).join('')}`;
+  bindDone(el); return el;
+}
+function goalCard(base){
+  const el=document.createElement('div'); el.className='card coachcard fade'; const t=E.kstToday();
+  el.innerHTML=`<h2>이번 주 목표</h2>${E.AREAS.map(a=>{const s=E.step(LAD,a,base[a]), up=E.readyToClimb(LAD,base,LOG,a,t);
+    return `<div class="today-row"><h3>${esc(E.AREA_NAME[a])} 계단 ${s.n}. ${esc(s.t)}</h3><p>${esc(s.goal)}</p><p><b>이런 모습이 보이면 다음 계단:</b> ${esc(s.sign)}</p><p class="muted">코치 한마디: ${esc(s.tip)}</p>
+    ${up?`<p class="note">이 계단 화면 놀이를 마지막 단계까지 다 해 봤어요. 위 모습도 보였다면 다음 계단으로 가도 좋아요.</p><div class="copy"><button class="ghost" type="button" data-up="${a}">${esc(E.AREA_NAME[a])} 다음 계단으로</button></div>`:''}</div>`}).join('')}`;
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const a=b.dataset.up, nb={han:base.han,su:base.su};
+    nb[a]=Math.min(E.maxStep(LAD,a),base[a]+1); b.disabled=true; coachMsg=`${a==='han'?'한글은':'수는'} 계단 ${ro(nb[a])} 올렸어요.`;
+    if(!await saveBase(nb)){b.disabled=false; coachMsg=''}});
+  return el;
+}
+function weekRows(base){
+  const wd=weekDays();
+  if(wd) return {ai:true,note:String(wd.w.note||''),rows:wd.w.days.slice(wd.i,wd.i+5).map((day,k)=>({d:E.addDays(E.kstToday(),k),why:String(day.why||''),
+    games:E.AREAS.map(a=>{const G=E.game(LAD,day[a+'_game']);return G&&G.area===a?[G,clampLv(G,day[a+'_lv'])]:null}).filter(Boolean),
+    body:PLAY[day.body]&&PLAY[day.body].body?PLAY[day.body]:null}))};
+  const rows=[0,1,2,3,4].map(i=>{const d=E.addDays(E.kstToday(),i);
+    const p=E.todayPlan({lad:LAD,plays:D.plays,base,log:LOG,doc,today:d,localLv:useCloudDoc()?null:localLv()});
+    return {d,why:'',games:p.areas.map(x=>[x.game,x.lv]),body:p.areas[i%2].body||p.areas[0].body}});
+  return {ai:false,note:'',rows};
+}
+function weekCard(base){
+  const el=document.createElement('div'); el.className='card coachcard fade'; const W=weekRows(base);
+  el.innerHTML=`<h2>이번 주 놀이</h2><p class="muted">${W.ai?'AI 코치가 아이 계단과 기록을 보고 짰어요.':'아이 계단에 맞춰 날마다 돌아가며 골랐어요.'} 하루 10분이면 충분해요.</p>${W.note?`<p>${esc(W.note)}</p>`:''}
+  <table class="week"><tbody>${W.rows.map((r,i)=>`<tr><td class="date">${esc(dayLabel(r.d,i))}</td><td>${r.games.map(([G,lv])=>`<a href="${gameHref(G.id,lv)}">${esc(G.e||'')} ${esc(G.t)} ${lv+1}단계</a>`).join('<br>')}${r.body?`<br><span class="muted">몸으로: ${esc(r.body.n)}</span>`:''}${r.why?`<br><span class="muted">${esc(r.why)}</span>`:''}</td></tr>`).join('')}</tbody></table>
+  <div class="copy"><button class="ghost" type="button" data-plan>${W.ai?'AI 코치에게 다시 짜 달라기':'AI 코치에게 이번 주 놀이 짜 달라기'}</button></div><p class="note" data-n></p>`;
+  const btn=el.querySelector('[data-plan]'), note=el.querySelector('[data-n]');
+  btn.onclick=async()=>{
+    if(!useCloudDoc()){note.textContent=sampleMode?'예시 가족 화면이라 짤 수 없어요.':'AI 코치는 메일 주소로 들어온 가족에게 열려요. 지금은 위 규칙 놀이를 써 주세요.';return}
+    btn.disabled=true; note.textContent='코치가 이번 주 놀이를 짜는 중이에요. 30초쯤 걸려요…';
+    const r=await callCoach({mode:'plan',base:{han:base.han,su:base.su}});
+    if(r.data&&Array.isArray(r.data.days)&&r.data.days.length){
+      const next=JSON.parse(JSON.stringify(doc)); next.week={at:E.kstToday(),by:'ai',base:{han:base.han,su:base.su},note:String(r.data.note||'').slice(0,400),days:r.data.days.slice(0,7)};
+      coachMsg='AI 코치가 이번 주 놀이를 새로 짰어요.';
+      try{await docRef.set(next)}catch(e){btn.disabled=false; note.textContent='짠 놀이를 저장하지 못했어요. 다시 눌러 주세요.'}
+    } else {btn.disabled=false; note.textContent=errText(r.err)+' 위 표는 규칙으로 짠 놀이예요.'}
+  };
+  return el;
+}
+function aiNote(){
+  if(!useCloudDoc()) return sampleMode?'예시 가족 화면에서는 규칙 코치가 답해요.':'지금은 정해 둔 규칙으로 답해요. AI 코치는 메일 주소로 들어온 가족에게 열려요.';
+  if(AI_STATE==='off') return '지금은 정해 둔 규칙으로 답해요. AI 코치가 연결되면 더 자세히 답해요.';
+  return '질문과 아이 계단, 놀이 기록이 답을 만드는 AI 서비스로 가요. 아이 이름이나 사는 곳은 적지 마세요.';
+}
+function errText(code){
+  if(!useCloudDoc()) return '규칙 코치가 답했어요.';
+  if(code==='not_configured'||code==='off') return '규칙 코치가 답했어요(아직 AI 코치를 연결하기 전이에요).';
+  if(code==='day_cap') return '오늘 AI 코치에게 물어볼 수 있는 횟수를 다 써서 규칙 코치가 답했어요. 내일 다시 물어봐 주세요.';
+  if(code==='month_cap') return '이번 달 AI 코치 사용량이 다 차서 규칙 코치가 답했어요.';
+  return 'AI 코치가 지금 답하지 못해서 규칙 코치가 답했어요.';
+}
+async function callCoach(body){
+  if(!useCloudDoc()||!sb) return {err:'local'};
+  if(AI_STATE==='off') return {err:'off'};
+  try{
+    const {data,error}=await sb.functions.invoke('coach',{body:{...body,fid:FAM.fid}});
+    if(error){const st=error.context&&error.context.status; let j=null; try{j=await error.context.json()}catch(e){}
+      const code=(j&&j.error)||('http'+(st||'')); if(code==='not_configured'||st===404) AI_STATE='off'; return {err:code}}
+    AI_STATE='on'; return {data};
+  }catch(e){return {err:'net'}}
+}
+function askCard(base){
+  const el=document.createElement('form'); el.className='card coachcard fade';
+  el.innerHTML=`<div class="owlsay"><span class="o" aria-hidden="true">🦉</span><div><h2 style="margin-top:0">코치에게 묻기</h2><p class="muted">놀이하다 막힌 점, 아이가 싫어하는 것, 다음에 할 것을 물어보세요.</p></div></div>
+  <div class="q"><label class="t" for="askq">궁금한 점</label><textarea id="askq" maxlength="400" placeholder="예: 받침 있는 글자를 어려워해요. 어떻게 놀아 주면 좋을까요?"></textarea></div>
+  <button class="go" type="submit">물어보기</button><p class="note" data-n>${esc(aiNote())}</p><div data-a></div>`;
+  el.onsubmit=async ev=>{ev.preventDefault();
+    const q=el.querySelector('#askq').value.trim(); if(!q) return;
+    const btn=el.querySelector('.go'), note=el.querySelector('[data-n]'), out=el.querySelector('[data-a]');
+    btn.disabled=true; note.textContent='코치가 생각하는 중이에요…'; out.innerHTML='';
+    const r=await callCoach({mode:'ask',q,base:{han:base.han,su:base.su}});
+    btn.disabled=false;
+    let text,ids,games=[],who;
+    if(r.data&&r.data.answer){text=String(r.data.answer); ids=(r.data.plays||[]).filter(id=>PLAY[id]).slice(0,3);
+      games=(r.data.games||[]).map(g=>[E.game(LAD,g&&g.id),g&&g.lv]).filter(x=>x[0]).slice(0,3);
+      who='AI 코치가 답했어요.'+(Number.isInteger(r.data.left)?` 오늘 ${r.data.left}번 더 물어볼 수 있어요.`:'');}
+    else{const rc=E.ruleCoach(q,{lad:LAD,plays:D.plays,base}); text=rc.text; ids=rc.plays.slice(0,3); who=errText(r.err);}
+    note.textContent=who;
+    out.innerHTML=`<div class="owlsay" style="margin-top:12px"><span class="o" aria-hidden="true">🦉</span><p class="ans">${esc(text)}</p></div>${games.length?`<div class="copy">${games.map(([G,lv])=>gameBtn(G,clampLv(G,lv))).join('')}</div>`:''}`;
+    ids.forEach(id=>{const d=document.createElement('div'); d.innerHTML=playCard(PLAY[id],'',doneHtml(id)); out.appendChild(d.firstElementChild)});
+    bindDone(out);
+  };
+  return el;
+}
+function drawCoach(){
+  const box=$('coach'); if(!box) return;
+  if(CLOUD&&!sampleMode&&!FAM){box.innerHTML='<div class="card"><p class="muted">들어오면 코치 칸이 열려요. 이번 차례 탭에서 메일 주소로 들어와 주세요.</p></div>';return}
+  const base=baseNow(), sug=E.suggestBase(LAD,doc);
+  box.innerHTML='';
+  if(sampleMode){const s=document.createElement('p');s.className='note';s.textContent='예시 가족 화면이에요. 보기만 할 수 있어요.';box.appendChild(s)}
+  [baseCard(base,sug),todayCard(planNow()),goalCard(base),weekCard(base),askCard(base)].forEach(c=>box.appendChild(c));
+  coachMsg='';
 }
 function answerText(d){
   const r=d.rounds[d.rounds.length-1], lines=[];
@@ -259,7 +441,7 @@ function waitingCard(){
 }
 function drawLog(){
   const card=$('logcard'), show=CLOUD&&FAM&&!sampleMode; card.hidden=!show; if(!show) return;
-  const by={}; LOG.slice(-120).forEach(e=>{(by[e.d]=by[e.d]||[]).push(e.k==='play'?(PLAY[e.id]?e.id+' '+PLAY[e.id].n:e.id):'놀이터 · '+(GAMENAME[e.id]||e.id))});
+  const by={}; LOG.slice(-120).forEach(e=>{(by[e.d]=by[e.d]||[]).push(e.k==='play'?(PLAY[e.id]?e.id+' '+PLAY[e.id].n:e.id):'놀이터 · '+gameLabel(e.id))});
   const days=Object.keys(by).sort().reverse().slice(0,14);
   $('logs').innerHTML=days.length?`<table><tbody>${days.map(d=>`<tr><td class="date">${esc(d)}</td><td>${[...new Set(by[d])].map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 없어요. 이번 주 놀이에서 \'오늘 했어요\'를 누르거나 아이 놀이터에서 놀면 여기 쌓여요.</p>';
 }
@@ -278,7 +460,7 @@ function render(){
     if(!last.a){const h=document.createElement('div');h.style.marginTop='24px';h.appendChild(questionnaire(last,false));now.appendChild(h)}
   }
   const recs=Object.entries((doc&&doc.records)||{});
-  drawLog();
+  drawLog(); if(tab==='coach') drawCoach();
   $('rec').innerHTML=recs.length?`<table><thead><tr><th>항목</th><th>기록</th><th>날짜</th></tr></thead><tbody>${D.items.filter(i=>doc.records[i.id]).map(i=>`<tr><td class="${kind(i.id)}">${esc(itemName(i.id))}</td><td>${esc(doc.records[i.id].r)}</td><td class="date">${esc(doc.records[i.id].d)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 확인한 기록이 없어요. 두 번째 질문지부터 쌓여요.</p>';
 }
 // 이 기기 저장. 사이트 서버로는 보내지 않아요. 링크의 # 뒤는 서버로 가지 않아요.
@@ -340,6 +522,7 @@ docRef={set:async d=>{
   doc=JSON.parse(JSON.stringify(d));snap={exists:true};render();}};
 function gate(){
   $('stamps').innerHTML=''; $('status').hidden=true; $('rec').innerHTML='<p class="muted">들어오면 기록이 보여요.</p>'; $('logcard').hidden=true; LOG=[];
+  $('coach').innerHTML='<div class="card"><p class="muted">들어오면 코치 칸이 열려요. 이번 차례 탭에서 메일 주소로 들어와 주세요.</p></div>';
   const now=$('now'); now.innerHTML=''; const acct=$('acct');
   if(!USER){acct.hidden=true; now.appendChild(loginCard()); return}
   acct.hidden=false; $('accttext').textContent=(USER.email||'')+'(으)로 들어왔어요';
@@ -416,6 +599,7 @@ window.__showSample=()=>{if(!sampleMode)tg.click();window.scrollTo(0,0)};
 $('signout').onclick=async()=>{if(sb) await sb.auth.signOut(); USER=null; FAM=null; sampleMode=false; paint(); load();};
 if(CLOUD&&sb) sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s&&(!USER||USER.id!==s.user.id)){USER=s.user;startCloud()}});
 paint(); if(CLOUD) await startCloud(); else load();
+if(START_TAB) $('t-'+START_TAB).click();
 })();
 </script>
 </body></html>

@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>아이 놀이터 · 초1 준비 코치</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=4">
 <style>
 /* 아이 놀이터: 부모 옆에 앉아 5번 하면 끝나는 짧은 화면 놀이. 점수·시간 재기·순위 없음.
    큰 그림 단추, 소리로 읽어 주기, 틀리면 다정하게 한 번 더. */
@@ -54,43 +54,81 @@
  .hop{animation:hop .5s ease-out}@keyframes hop{50%{transform:translateY(-14px)}}
 }
 @media (max-width:380px){.opt .e{font-size:40px}.opt{min-height:96px;font-size:19px}.big{font-size:72px}}
+
+.gtile .lvdots{display:flex;gap:4px;margin-top:4px}.gtile .lvdots i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;display:block}.gtile .lvdots i.on{background:currentColor}
+.gtile.han .lvdots{color:var(--han)}.gtile.su .lvdots{color:var(--su)}
+.owl{display:flex;gap:10px;align-items:center;margin-top:12px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:10px 14px;font:400 19px/1.35 Jua,sans-serif}
+.owl .e{font-size:36px}
+.opt.glyph{font-size:56px;min-height:110px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt.box{min-height:150px;padding:8px}
+.opt.big2{font-size:64px;min-height:130px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.grp .it{font-size:26px;position:relative}
+[data-n]{position:relative}[data-n]::after{content:attr(data-n);position:absolute;right:-6px;top:-8px;background:var(--ink);color:var(--bg);border-radius:999px;font:400 13px/1 Jua,sans-serif;padding:3px 5px}
+.blend{display:flex;gap:10px;align-items:center;justify-content:center;font:400 30px/1 Jua,sans-serif;margin:6px 0}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:18px;border:3px solid var(--line);font:400 48px/1 Jua,sans-serif;background:var(--bg)}
+.tile.han{border-color:var(--han)}.tile.su{border-color:var(--su)}
+.readword{font:400 56px/1.2 Jua,sans-serif;letter-spacing:4px;margin:8px 0}
+.claps{min-height:44px;font-size:28px;margin-top:6px}
+.flash{position:relative;width:max-content;max-width:100%;margin:0 auto}
+.flash .cover{position:absolute;inset:0;border-radius:24px;background:var(--band);display:flex;align-items:center;justify-content:center;font:400 60px/1 Jua,sans-serif;color:var(--ink)}
+.frame{display:grid;grid-template-columns:repeat(5,44px);grid-template-rows:repeat(2,44px);gap:0;border:3px solid var(--ink);border-radius:10px;overflow:hidden;width:max-content;margin:0 auto;background:var(--bg)}
+.frame i{border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative}
+.frame i.on::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--su)}
+.plates{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.plate{min-width:130px;min-height:90px;border-radius:50%;border:3px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;padding:14px;font-size:26px;max-width:46%}
+.plate b{font:400 40px/1 Jua,sans-serif}.plate .ghost{opacity:.35}
+.story .it{font-size:34px}.story .it.new{outline:3px dashed var(--band);border-radius:10px}.story .it.gone{opacity:.25;text-decoration:line-through}
+.tens{display:flex;gap:10px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.bundle{display:grid;grid-template-columns:repeat(2,12px);gap:3px;padding:6px;border:3px solid var(--su);border-radius:10px;position:relative}
+.bundle i,.ones i{width:12px;height:12px;border-radius:3px;background:var(--han);display:block}
+.ones{display:flex;flex-wrap:wrap;gap:4px;max-width:110px}
+.end .parent{border-left:6px solid var(--band)}
 </style></head><body>
 <header class="band"><div class="wrap">
-<nav class="topnav"><a href="./">처음</a><a href="coach.html">부모 질문지</a><a href="games.html" aria-current="page">아이 놀이터</a></nav>
+<nav class="topnav"><a href="./">처음</a><a href="coach.html">부모 질문지</a><a href="coach.html#coach">코치</a><a href="games.html" aria-current="page">아이 놀이터</a></nav>
 <h1>아이 놀이터</h1>
-<p class="sub" style="padding-bottom:18px">한글 소리와 수를 가지고 노는 짧은 화면 놀이예요. 다섯 번 하면 끝나요.</p>
+<p class="sub" style="padding-bottom:18px">한글 소리와 수를 가지고 노는 짧은 화면 놀이예요. 다섯 번 하면 끝나고, 아이에게 맞춰 문제가 쉬워지거나 어려워져요.</p>
 </div></header>
 <main><div class="wrap">
 <div id="home">
   <div class="card parent"><h3>부모님께</h3>
   <ul><li>아이 옆에 같이 앉아서 해요. 하루 5~10분, 놀이 한두 개면 충분해요.</li>
-  <li>맞히는지 보지 말고, 같이 소리 내어 말해 주세요. 틀려도 화면이 다정하게 다시 물어요.</li>
+  <li>문제가 두 번 이어서 쉬우면 한 단계 어려워지고, 어려워하면 쉬워져요. 부엉 코치가 힌트를 줘요.</li>
   <li>다 하면 이어서 할 <b>몸 놀이</b>가 나와요. 화면은 짧게, 몸으로 길게 놀아요.</li>
   <li>아이가 싫어하면 바로 멈춰요.</li></ul>
   <p class="note" id="savenote">확인하는 중이에요…</p>
   <div class="row" style="margin-top:10px"><button class="ghost" type="button" id="snd" aria-pressed="true">소리 켜짐</button></div></div>
-  <h2 class="kid" style="margin:22px 0 12px">무엇을 하고 놀까?</h2>
-  <div class="menu" id="menu"></div>
+  <div class="card" id="basecard"></div>
+  <h2 class="kid" style="margin:22px 0 12px">오늘 코치 추천</h2>
+  <div class="menu" id="today"></div>
+  <h2 class="kid" style="margin:26px 0 6px">모든 놀이</h2>
+  <p class="muted" style="margin:0 0 10px">계단 순서대로 있어요. 계단 5·6은 초1 1학기에 배우는 내용이에요.</p>
+  <div id="all"></div>
   <p class="stickers" id="stickers" aria-label="오늘 모은 스티커"></p>
 </div>
 <div id="game" hidden>
   <div class="topbar"><button class="ghost" type="button" id="back">← 놀이 고르기</button><div class="dots5" id="dots" aria-label="다섯 번 중"></div></div>
   <div class="stage" id="stage"></div>
+  <div class="owl" id="owl" aria-live="polite"><span class="e" aria-hidden="true">🦉</span><span id="owltxt">부엉 코치가 옆에서 도와줄게!</span></div>
+  <p class="muted" id="lvline" style="text-align:center;margin-top:8px"></p>
 </div>
 </div></main>
 <script type="module">
+import * as E from './assets/coach-engine.js?v=1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
+const ri=(a,b)=>a+rnd(b-a+1);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-// 받침이 있으면 '곰은', 없으면 '나비는'처럼 붙는 말을 바꿔요.
 const bat=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0};
 const eun=w=>w+(bat(w)?'은':'는'), eul=w=>w+(bat(w)?'을':'를'), ieyo=w=>w+(bat(w)?'이에요':'예요'), irago=w=>w+(bat(w)?'이라고':'라고');
-const PLAYS=(await fetch('data/plays.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({plays:[]}))).plays;
+const D=await E.loadAll();
+const LAD=D.lad, PLAYS=D.plays;
 
-// 소리: 브라우저가 한국어 목소리를 가지고 있으면 읽어 줘요. 없으면 글자만 보여요.
+// 소리
 let soundOn=localStorage.getItem('games-sound')!=='off';
 const snd=$('snd');
 const paintSnd=()=>{snd.setAttribute('aria-pressed',soundOn);snd.textContent=soundOn?'소리 켜짐':'소리 꺼짐'};
@@ -101,21 +139,24 @@ const findVoice=()=>{if(!window.speechSynthesis)return;koVoice=speechSynthesis.g
 if(window.speechSynthesis){findVoice();speechSynthesis.onvoiceschanged=findVoice}
 function say(t){if(!soundOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}
 
-// 로그인해 있으면 '어떤 놀이를 했는지'만 가족 기록에 남겨요. 맞고 틀린 것은 남기지 않아요.
-let sb=null,FID=null;
+// 로그인해 있으면 가족 문서(출발 계단)와 놀이 기록을 읽고, 끝낸 놀이와 단계만 남겨요.
+let sb=null,FID=null,DOC=null,LOG=[];
 try{
   const CFG=await fetch('data/coach-config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null);
   if(CFG&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.supabaseUrl||'')&&CFG.supabaseKey){
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
     sb=createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'implicit',persistSession:true,detectSessionInUrl:false,autoRefreshToken:true}});
     const {data}=await sb.auth.getSession();
-    if(data.session){const r=await sb.from('coach_families').select('fid').order('fid').limit(1);if(!r.error&&r.data&&r.data[0])FID=r.data[0].fid}
+    if(data.session){const r=await sb.from('coach_families').select('fid,doc,log').order('fid').limit(1);if(!r.error&&r.data&&r.data[0]){FID=r.data[0].fid;DOC=r.data[0].doc;LOG=r.data[0].log||[]}}
   }
 }catch(e){}
-$('savenote').textContent=FID?'부모 질문지에 들어와 있어서, 어떤 놀이를 언제 했는지만 우리 가족 기록에 남아요. 맞고 틀린 것은 남지 않아요.':'아무 기록도 남지 않아요. 놀이 기록을 남기고 싶으면 부모 질문지에서 먼저 들어와 주세요.';
-async function logGame(g){if(!sb||!FID)return false;try{const {error}=await sb.rpc('coach_log_add',{p_fid:FID,p_kind:'game',p_id:g});return !error}catch(e){return false}}
+$('savenote').textContent=FID?'부모 질문지에 들어와 있어서, 어떤 놀이를 언제 했는지와 끝낸 단계만 우리 가족 기록에 남아요. 맞고 틀린 횟수는 남지 않아요.':'아무 기록도 남지 않아요. 단계는 이 기기에만 기억해요. 가족 기록에 남기려면 부모 질문지에서 먼저 들어와 주세요.';
+async function logGame(id){if(!sb||!FID)return false;try{const {error}=await sb.rpc('coach_log_add',{p_fid:FID,p_kind:'game',p_id:id});if(!error)LOG.push({k:'game',id,d:E.kstToday()});return !error}catch(e){return false}}
+const localBase=()=>{try{return JSON.parse(localStorage.getItem('coach-base')||'null')}catch(e){return null}};
+const localLv=()=>{try{return JSON.parse(localStorage.getItem('games-lv')||'{}')}catch(e){return {}}};
+let BASE=E.currentBase(LAD,DOC,FID?null:localBase());
 
-// 낱말 그림. 첫소리 놀이는 'ㅇ'으로 시작하는 낱말을 쓰지 않아요(첫소리가 없어서요).
+// ---------- 낱말과 그림 ----------
 const W=[
  ['ㄱ','곰','🐻'],['ㄱ','기차','🚂'],['ㄱ','가방','🎒'],['ㄱ','거북이','🐢'],['ㄱ','고양이','🐱'],['ㄱ','구름','☁️'],['ㄱ','귤','🍊'],
  ['ㄴ','나비','🦋'],['ㄴ','나무','🌳'],['ㄴ','눈사람','⛄'],['ㄴ','낙타','🐫'],
@@ -129,121 +170,288 @@ const W=[
  ['ㅍ','포도','🍇'],['ㅍ','피자','🍕'],['ㅍ','펭귄','🐧'],['ㅍ','피아노','🎹'],
  ['ㅎ','하마','🦛'],['ㅎ','호랑이','🐯'],['ㅎ','해','☀️'],['ㅎ','햄버거','🍔']
 ].map(([c,w,e])=>({c,w,e}));
-const SOUND={'ㄱ':'그','ㄴ':'느','ㄷ':'드','ㅁ':'므','ㅂ':'브','ㅅ':'스','ㅈ':'즈','ㅋ':'크','ㅌ':'트','ㅍ':'프','ㅎ':'흐'};
-// 헷갈리기 쉬운 짝(그·크, 드·트, 브·프, 즈)은 한 번에 같이 내지 않아요.
+const PIC={'우유':'🥛','오리':'🦆','우산':'☂️','사탕':'🍬','바다':'🌊','고래':'🐋','고구마':'🍠','포크':'🍴','오이':'🥒','기린':'🦒','소파':'🛋️','치즈':'🧀','기타':'🎸','가지':'🍆','거미':'🕷️','아기':'👶','가위':'✂️','모기':'🦟','개구리':'🐸','너구리':'🦝','카메라':'📷','도토리':'🌰','오토바이':'🏍️','무당벌레':'🐞','고슴도치':'🦔','해바라기':'🌻','헬리콥터':'🚁','스파게티':'🍝','텔레비전':'📺','공':'⚽','빵':'🍞','산':'⛰️','물':'💧','밤':'🌰','돈':'💰','종':'🔔','책':'📕','콩':'🫘','풍선':'🎈','연필':'✏️','사슴':'🦌','김밥':'🍙','거울':'🪞','오징어':'🦑'};
+W.forEach(x=>{PIC[x.w]=x.e});
+const SOUND={'ㄱ':'그','ㄴ':'느','ㄷ':'드','ㄹ':'르','ㅁ':'므','ㅂ':'브','ㅅ':'스','ㅈ':'즈','ㅊ':'츠','ㅋ':'크','ㅌ':'트','ㅍ':'프','ㅎ':'흐'};
 const FAM={'ㄱ':'g','ㅋ':'g','ㄷ':'d','ㅌ':'d','ㅂ':'b','ㅍ':'b','ㅈ':'j','ㅅ':'s','ㄴ':'n','ㅁ':'m','ㅎ':'h'};
+const PARTNER={'ㄱ':'ㅋ','ㅋ':'ㄱ','ㄷ':'ㅌ','ㅌ':'ㄷ','ㅂ':'ㅍ','ㅍ':'ㅂ','ㅅ':'ㅈ','ㅈ':'ㅅ','ㄴ':'ㅁ','ㅁ':'ㄴ','ㅎ':'ㄱ'};
 const SEEN=['우유','사과','사자','버스','바나나','토끼','고양이','자동차','나무','포도','피자','수박','기차','오리','곰','우산'];
-const PIC={'우유':'🥛','오리':'🦆','우산':'☂️'};W.forEach(x=>{PIC[x.w]=x.e});
-const NATIVE=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+const SAMEFIRST=[['사과','사자','사탕'],['바나나','바지','바다'],['토끼','토마토'],['고양이','고래','고구마'],['우유','우산'],['자동차','자전거'],['포도','포크'],['피자','피아노'],['나비','나무'],['오리','오이'],['기차','기린']];
+// 받침 없는 낱말
+const READ2=['나비','모자','바지','하마','피자','사자','포도','오리','우유','기차','소파','치즈','바다','고래','오이','기타','버스','가지','거미','아기','가위','모기','사과'];
+const READSIM=[['사자','사과'],['바지','바다'],['고래','고구마'],['기차','기타'],['오리','오이'],['가지','가위'],['모자','모기'],['나비','나무'],['피자','피아노']];
+const READ3=['바나나','토마토','피아노','고구마','코끼리','개구리','너구리','카메라','도토리','오토바이'];
+const SYL4=['무당벌레','고슴도치','해바라기','헬리콥터','스파게티','텔레비전'];
+const BAT1=['곰','문','별','달','공','빵','산','물','밤','돈','종','책','귤','말','콩'];
+const BATW=['사탕','수박','당근','우산','가방','풍선','연필','기린','사슴','김밥','거울','신발','오징어','고양이','자동차'];
+const NATIVE=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘','열셋','열넷','열다섯'];
 const COUNTER=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
-const SINO=['영','일','이','삼','사','오','육','칠','팔','구','십','십일'];
+const D1=['','일','이','삼','사','오','육','칠','팔','구'];
+const sino=n=>n===0?'영':(n>=20?D1[Math.floor(n/10)]+'십':n>=10?'십':'')+(n%10?D1[n%10]:'');
+const nbat=n=>[0,1,3,6,7,8].includes(n%10)||n===10;const nj=(n,a,b)=>n+(nbat(n)?a:b);
+const cnt=n=>n<=10?COUNTER[n]:n<20?'열'+COUNTER[n-10]:sino(n);
 const STICK=['🌟','🦄','🍀','🌈','🐳','🦕','🍓','🚀','🎈','🐣','🌻','🐠'];
 
-const GAMES=[
- {id:'first',e:'🐻',t:'첫소리 친구',s:'같은 소리로 시작하는 그림 찾기',area:'han',items:['한7'],make:firstRound},
- {id:'word',e:'🥛',t:'낱말 짝꿍',s:'그림에 맞는 낱말 찾기',area:'han',items:['한9'],make:wordRound},
- {id:'count',e:'🍎',t:'콕콕 세기',s:'하나씩 눌러 세기',area:'su',items:['수2','수3'],make:countRound},
- {id:'dots',e:'🎲',t:'반짝 점',s:'점이 몇 개였을까?',area:'su',items:['수4'],make:dotsRound},
- {id:'next',e:'🐸',t:'개구리 징검다리',s:'다음 수 찾기',area:'su',items:['수10','수11'],make:nextRound}
-];
-$('menu').innerHTML=GAMES.map(g=>`<button class="gtile ${g.area}" type="button" data-g="${g.id}"><span class="e" aria-hidden="true">${g.e}</span><span class="t">${esc(g.t)}</span><span class="s">${esc(g.s)}</span></button>`).join('');
-$('menu').onclick=ev=>{const b=ev.target.closest('[data-g]');if(b)start(GAMES.find(g=>g.id===b.dataset.g))};
+// 한글 글자 만들기 (초성·중성·종성)
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const syl=(c,v,j='')=>String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28+JONG.indexOf(j));
+const parts=s=>{const k=s.charCodeAt(0)-0xAC00;return {c:CHO[Math.floor(k/588)],v:JUNG[Math.floor(k%588/28)],j:JONG[k%28]}};
+const VOWEL_SAY={'ㅏ':'아','ㅓ':'어','ㅗ':'오','ㅜ':'우','ㅡ':'으','ㅣ':'이'};
+
+// 숫자 보기 세 개: 정답과 가까운 수 둘
+function numOpts(n,lo,hi,extra=[]){const c=[...new Set([...extra,n-1,n+1,n-2,n+2])].filter(x=>x!==n&&x>=lo&&x<=hi);return shuffle([n,...shuffle(c).slice(0,2)])}
+const num=v=>({v:String(v),html:String(v),cls:'num'});
+
+// ---------- 게임마다 문제 만들기 ----------
+// 문제: {top(위에 보이는 것), prompt, speak, opts[{v,html,cls}], ans, hint:[첫 힌트, 둘째 힌트], hint2(stage), right, rightSay, after(stage)}
+const MAKE={
+ syll(lv){
+  const pool=lv===0?W.filter(x=>x.w.length>=2&&x.w.length<=3).map(x=>x.w):[...W.map(x=>x.w),...SYL4];
+  const w=pick(pool),n=w.length;
+  return {key:w,top:`<div class="big pop" aria-hidden="true">${PIC[w]}</div><div class="word">${esc(w)}</div><button class="say" type="button" data-clap="1">👏 같이 손뼉</button><div class="claps" id="claps"></div>`,
+   prompt:`'${w}'${bat(w)?'은':'는'} 손뼉을 몇 번 칠까?`,speak:`${w}. ${eun(w)} 손뼉을 몇 번 칠까?`,
+   opts:shuffle([1,2,3,4].filter(x=>x!==n)).slice(0,2).concat(n).sort((a,b)=>a-b).map(num),ans:String(n),
+   hint:['손뼉 단추를 누르면서 한 마디씩 말해 볼까?',`${[...w].join(', ')}. 같이 쳐 봐요!`],
+   hint2:st=>{st.querySelector('#claps').innerHTML=[...w].map(c=>`<span class="chip">${esc(c)}</span>`).join(' ')},
+   right:`맞아요! ${[...w].join('-')}, 손뼉 ${n}번.`,rightSay:`맞아요! ${[...w].join(', ')}. 손뼉 ${COUNTER[n]} 번.`,
+   setup:st=>{let i=0;st.querySelector('[data-clap]').onclick=()=>{say(w[i%n]);const cl=st.querySelector('#claps');cl.insertAdjacentHTML('beforeend','<span class="clap pop">👏</span>');i++;if(i%n===0)setTimeout(()=>{cl.innerHTML=''},900)}}}
+ },
+ first(lv){
+  const cs=Object.keys(SOUND).filter(c=>W.some(x=>x.c===c));const c=pick(cs);
+  const same=shuffle(W.filter(x=>x.c===c));const target=same[0],answer=same[1];
+  let others=shuffle(cs.filter(k=>FAM[k]!==FAM[c]));
+  if(lv>=1&&PARTNER[c]&&W.some(x=>x.c===PARTNER[c]))others=[PARTNER[c],...others.filter(k=>k!==PARTNER[c])];
+  const opts=shuffle([answer,pick(W.filter(x=>x.c===others[0])),pick(W.filter(x=>x.c===others[1]))]);
+  return {key:'f'+c,top:`<div class="big pop" aria-hidden="true">${target.e}</div><div class="word">${esc(target.w)}</div>`,
+   prompt:`${target.w}처럼 '${SOUND[c]}' 소리로 시작하는 건 뭘까?`,speak:`${target.w}. ${target.w}처럼 ${SOUND[c]} 소리로 시작하는 건 뭘까?`,
+   opts:opts.map(o=>({v:o.w,html:`<span class="e" aria-hidden="true">${o.e}</span>${esc(o.w)}`})),ans:answer.w,
+   hint:[`${target.w}, ${SOUND[c]}… 그림 이름을 하나씩 소리 내 볼까?`,`${opts.map(o=>o.w+'는 '+SOUND[o.c]).join(', ')}. ${SOUND[c]}는 어느 거지?`],
+   right:`맞아요! ${target.w}, ${answer.w}. 둘 다 '${SOUND[c]}' 소리예요.`,rightSay:`맞아요! ${target.w}, ${answer.w}. 둘 다 ${SOUND[c]} 소리로 시작해요.`}
+ },
+ word(lv){
+  let w,ds;
+  if(lv>=1){const g=pick(SAMEFIRST);w=pick(g);ds=shuffle(g.filter(x=>x!==w));if(ds.length<2)ds.push(pick(SEEN.filter(x=>x!==w&&!g.includes(x))));ds=ds.slice(0,2)}
+  else{w=pick(SEEN);ds=shuffle(SEEN.filter(x=>x!==w&&x[0]!==w[0])).slice(0,2)}
+  return {key:'w'+w,top:`<div class="big pop" aria-hidden="true">${PIC[w]}</div>`,prompt:'이 그림 이름이 적힌 카드는 어디 있을까?',
+   speak:`이 그림은 ${ieyo(w)}. ${irago(w)} 적힌 카드를 찾아볼까?`,
+   opts:shuffle([w,...ds]).map(o=>({v:o,html:esc(o),cls:'wordonly'})),ans:w,
+   hint:[lv>=1?`첫 글자가 같아요! 끝 글자를 잘 봐요.`:`'${w[0]}' 글자로 시작하는 카드를 찾아볼까?`,`${w}. ${[...w].join(', ')}.`],
+   right:`맞아요, ${w}!`}
+ },
+ cons(lv){
+  if(lv>=2){const vs=Object.keys(VOWEL_SAY);const v=pick(vs);const os=shuffle([v,...shuffle(vs.filter(x=>x!==v)).slice(0,2)]);
+   return {key:'v'+v,top:`<div class="big pop" aria-hidden="true">👄</div>`,prompt:`'${VOWEL_SAY[v]}' 소리가 나는 모음은?`,speak:`${VOWEL_SAY[v]}. ${VOWEL_SAY[v]} 소리가 나는 모음은 뭘까?`,
+    opts:os.map(o=>({v:o,html:o,cls:'glyph'})),ans:v,hint:['거울 보듯 입을 크게 벌려 소리 내 볼까?',`${os.map(o=>o+'는 '+VOWEL_SAY[o]).join(', ')}.`],right:`맞아요! ${v}는 '${VOWEL_SAY[v]}' 소리예요.`,rightSay:`맞아요! ${VOWEL_SAY[v]} 소리예요.`}}
+  const t=pick(W);const c=t.c;let pool=Object.keys(SOUND).filter(k=>k!==c&&FAM[k]!==FAM[c]);
+  let ds=shuffle(pool).slice(0,2);if(lv>=1&&PARTNER[c])ds=[PARTNER[c],ds.find(k=>k!==PARTNER[c])];
+  const os=shuffle([c,...ds]);
+  return {key:'c'+t.w,top:`<div class="big pop" aria-hidden="true">${t.e}</div><div class="word">${esc(t.w)}</div>`,prompt:`'${t.w}'의 첫 소리 글자는?`,speak:`${t.w}. ${t.w}의 첫 소리 글자는 뭘까?`,
+   opts:os.map(o=>({v:o,html:o,cls:'glyph'})),ans:c,hint:[`${SOUND[c]}, ${SOUND[c]}, ${t.w}. 첫 소리를 길게 말해 볼까?`,`${os.map(o=>o+'는 '+SOUND[o]).join(', ')}.`],
+   right:`맞아요! ${eun(t.w)} ${c}, '${SOUND[c]}' 소리로 시작해요.`,rightSay:`맞아요! ${eun(t.w)} ${SOUND[c]} 소리로 시작해요.`}
+ },
+ blend(lv){
+  if(lv>=2){const w=pick(READ2.filter(x=>x.length===2));const s2=w[1],p=parts(s2);
+   const altV=shuffle(['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ'].filter(v=>v!==p.v))[0];const altC=shuffle('ㄱㄴㄷㅁㅂㅅㅈㅎ'.split('').filter(c=>c!==p.c))[0];
+   const os=shuffle([s2,syl(p.c,altV),syl(altC,p.v)]);
+   return {key:'b'+w,top:`<div class="big pop" aria-hidden="true">${PIC[w]}</div><div class="word">${esc(w[0])} + ❓</div>`,prompt:`'${w[0]}' 다음에 어떤 글자가 오면 ${ieyo(w)}?`,speak:`이 그림은 ${ieyo(w)}. ${w[0]}, 다음 글자는 뭘까?`,
+    opts:os.map(o=>({v:o,html:esc(o),cls:'wordonly'})),ans:s2,hint:[`${w}. 끝 소리를 잘 들어 봐요.`,`${p.c}와 ${p.v}가 합쳐진 글자예요.`],right:`맞아요! ${w[0]}, ${s2}. ${w}!`,rightSay:`맞아요! ${w}!`}}
+  const C=lv>=1?'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ':'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅎ',V=lv>=1?['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ']:['ㅏ','ㅗ','ㅜ','ㅣ'];
+  const c=pick(C.split('')),v=pick(V),a=syl(c,v);
+  const os=shuffle([a,syl(c,pick(V.filter(x=>x!==v))),syl(pick(C.split('').filter(x=>x!==c)),v)]);
+  const cs=c==='ㅇ'?'소리 없음':SOUND[c];
+  return {key:'b'+a,top:`<div class="blend"><span class="tile han">${c}</span><span>+</span><span class="tile su">${v}</span><span>=</span><span class="tile">❓</span></div>`,
+   prompt:'두 글자를 합치면 어떤 글자가 될까?',speak:`${c==='ㅇ'?'이응은 소리가 없어요. ':SOUND[c]+', '}${VOWEL_SAY[v]}. 합치면 어떤 글자가 될까?`,
+   opts:os.map(o=>({v:o,html:esc(o),cls:'wordonly'})),ans:a,hint:[`${cs}, ${VOWEL_SAY[v]}… 빨리 이어 말해 볼까?`,`${c==='ㅇ'?'':SOUND[c]+'-'}${VOWEL_SAY[v]}, ${a}!`],right:`맞아요! ${c} + ${v} = ${a}`,rightSay:`맞아요! ${a}!`}
+ },
+ read(lv){
+  let w,ds;
+  if(lv===1){const g=pick(READSIM);w=pick(g);ds=[g.find(x=>x!==w),pick(READ2.filter(x=>x!==w&&!g.includes(x)))]}
+  else{const pool=lv>=2?READ3:READ2;w=pick(pool);ds=shuffle(pool.filter(x=>x!==w)).slice(0,2)}
+  const os=shuffle([w,...ds]);
+  return {key:'r'+w,top:`<div class="readword pop">${esc(w)}</div>`,prompt:'글자를 읽고 맞는 그림을 찾아볼까?',speak:'글자를 읽고 맞는 그림을 찾아볼까?',
+   opts:os.map(o=>({v:o,html:`<span class="e" aria-hidden="true">${PIC[o]}</span>`,label:'그림'})),ans:w,
+   hint:['첫 글자를 손가락으로 짚고 소리 내 볼까?',`${[...w].join(', ')}.`],right:`맞아요! ${w}!`}
+ },
+ batchim(lv){
+  const J=['ㄱ','ㄴ','ㄹ','ㅁ','ㅇ'];
+  if(lv===0){const c=pick('ㄱㄴㄷㅁㅂㅅㅈㅎ'.split('')),v=pick(['ㅏ','ㅗ','ㅜ','ㅣ','ㅓ']),j=pick(J),b=syl(c,v),a=syl(c,v,j);
+   const os=shuffle([a,...shuffle(J.filter(x=>x!==j)).slice(0,2).map(x=>syl(c,v,x))]);
+   return {key:'t'+a,top:`<div class="blend"><span class="tile han">${b}</span><span>+</span><span class="tile su">${j}</span><span>=</span><span class="tile">❓</span></div>`,
+    prompt:`${b} 밑에 ${j} 받침을 넣으면?`,speak:`${b}. 밑에 받침을 넣으면 어떤 글자가 될까?`,opts:os.map(o=>({v:o,html:esc(o),cls:'wordonly'})),ans:a,
+    hint:[`${b}… 하고 입을 어떻게 닫을까?`,`${b}, 그리고 ${j}. ${a}!`],right:`맞아요! ${b} + ${j} = ${a}`,rightSay:`맞아요! ${a}!`}}
+  if(lv===1){const w=pick(BAT1),p=parts(w);const os=shuffle([w,...shuffle(J.filter(x=>x!==p.j)).slice(0,2).map(x=>syl(p.c,p.v,x))]);
+   return {key:'t'+w,top:`<div class="big pop" aria-hidden="true">${PIC[w]}</div>`,prompt:'이 그림 이름은 어떻게 쓸까?',speak:`이건 ${ieyo(w)}. ${eun(w)} 어떻게 쓸까?`,opts:os.map(o=>({v:o,html:esc(o),cls:'wordonly'})),ans:w,
+    hint:[`${w}. 끝에 입이 어떻게 되는지 느껴 볼까?`,`${syl(p.c,p.v)}, 그리고 ${p.j} 받침.`],right:`맞아요! ${w}!`}}
+  const w=pick(BATW),ds=shuffle(BATW.filter(x=>x!==w)).slice(0,2);
+  return {key:'t'+w,top:`<div class="readword pop">${esc(w)}</div>`,prompt:'글자를 읽고 맞는 그림을 찾아볼까?',speak:'글자를 읽고 맞는 그림을 찾아볼까?',
+   opts:shuffle([w,...ds]).map(o=>({v:o,html:`<span class="e" aria-hidden="true">${PIC[o]}</span>`,label:'그림'})),ans:w,hint:['받침이 있는 글자를 천천히 읽어 볼까?',`${[...w].join(', ')}.`],right:`맞아요! ${w}!`}
+ },
+ count(lv){
+  const [lo,hi]=[[3,6],[5,10],[10,15]][lv];const n=ri(lo,hi),e=pick(['🍎','🐤','⭐','🚗','🐟','🍓','🎈','🐞']);
+  return {key:'c'+n,count:{n,e},prompt:'하나씩 콕 눌러서 세어 볼까?',speak:'하나씩 콕 눌러서 세어 볼까?',ask:'그러니까 모두 몇 개예요?',
+   opts:numOpts(n,1,hi+2).map(num),ans:String(n),hint:['마지막에 센 수가 모두 몇 개인지 알려 줘요. 노란 테두리 그림을 봐요.',`마지막 그림에 ${n}이 적혀 있어요.`],right:`맞아요, 모두 ${n}개!`,rightSay:`맞아요, 모두 ${cnt(n)} 개!`}
+ },
+ dots(lv){
+  if(lv>=1){const n=ri(6,10);
+   return {key:'t'+n,flash:`<div class="frame">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`,prompt:'열 칸 상자에 점이 몇 개였을까?',speak:'열 칸 상자를 잘 봐요! 점이 몇 개였을까?',
+    opts:numOpts(n,6,10).map(num),ans:String(n),hint:['위 줄은 다섯 개가 꽉 찼어요. 다섯 하고 몇?','빈칸이 몇 개인지 봐도 돼요. 열에서 빈칸만큼 빼요.'],right:`맞아요, 점 ${n}개! 다섯 하고 ${n-5}.`,rightSay:`맞아요! 다섯 하고 ${COUNTER[n-5]}, ${cnt(n)} 개!`}}
+  const n=ri(1,5);const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
+  return {key:'d'+n,flash:`<div class="die">${Array.from({length:9},(_,i)=>P[n].includes(i)?'<i></i>':'<span></span>').join('')}</div>`,prompt:'주사위 점이 몇 개였을까?',speak:'주사위 점을 잘 봐요! 점이 몇 개였을까?',
+   opts:numOpts(n,1,5).map(num),ans:String(n),hint:['다시 보기를 눌러서 한 번 더 볼까?','점을 손가락으로 하나씩 짚어 봐요.'],right:`맞아요, 점 ${n}개!`,rightSay:`맞아요, 점 ${cnt(n)} 개!`}
+ },
+ more(lv){
+  const e=pick(['🍓','🐟','🚗','🍪','⭐','🐤']);
+  if(lv>=2){let a=ri(1,20),b;do{b=ri(1,20)}while(b===a);
+   return {key:'m'+a+'-'+b,top:'',prompt:'어느 수가 더 클까?',speak:`${sino(a)}하고 ${sino(b)}. 어느 수가 더 클까?`,opts:[num(a),num(b)].map(o=>({...o,cls:'num big2'})),ans:String(Math.max(a,b)),two:true,
+    hint:['1부터 세어 갈 때 뒤에 나오는 수가 더 커요.',`${Math.min(a,b)} 다음에 ${Math.min(a,b)+1}, … ${Math.max(a,b)}까지 가요.`],right:`맞아요! ${nj(Math.max(a,b),'이','가')} 더 커요.`,rightSay:`맞아요! ${sino(Math.max(a,b))}${nbat(Math.max(a,b))?'이':'가'} 더 커요.`}}
+  let a,b;
+  if(lv===1){a=ri(3,9);b=Math.random()<.2?a:a+pick([-1,1]);if(b<1||b>10)b=a-1}else{do{a=ri(1,9);b=ri(1,9)}while(Math.abs(a-b)<3)}
+  const box=(k,side)=>`<span class="grp">${Array.from({length:k},(_,i)=>`<span class="it" data-i="${i+1}">${e}</span>`).join('')}</span>`;
+  const opts=[{v:'L',html:box(a),cls:'box'},{v:'R',html:box(b),cls:'box'}];if(lv===1)opts.push({v:'=',html:'똑같아요',cls:'wordonly'});
+  return {key:'m'+a+b,top:'',prompt:lv===1?'어느 쪽이 더 많을까? 똑같을 수도 있어요.':'어느 쪽이 더 많을까?',speak:lv===1?'어느 쪽이 더 많을까? 똑같을 수도 있어요.':'어느 쪽이 더 많을까?',
+   opts,ans:a===b?'=':a>b?'L':'R',two:true,hint:['하나씩 손가락으로 짝지어 볼까? 남는 쪽이 많아요.','하나씩 세어 볼까? 숫자를 붙여 줄게.'],
+   hint2:st=>st.querySelectorAll('.grp .it').forEach(x=>x.dataset.n=x.dataset.i),
+   right:a===b?`맞아요! 둘 다 ${a}개, 똑같아요.`:`맞아요! ${Math.max(a,b)}개가 ${Math.min(a,b)}개보다 많아요.`,rightSay:a===b?`맞아요! 둘 다 ${cnt(a)} 개, 똑같아요.`:`맞아요! ${cnt(Math.max(a,b))} 개가 더 많아요.`}
+ },
+ next(lv){
+  const back=lv%2===1,big=lv>=2,lo=big?11:1,hi=big?20:10;
+  const at=back?ri(lo+1,hi):ri(lo,hi-1),n=back?at-1:at+1;
+  return {key:'n'+lv+at,stones:{lo,hi,at},prompt:back?`개구리가 ${at}에 있어요. 바로 앞 돌은 몇 번일까?`:`개구리가 ${at}에 있어요. 다음 돌은 몇 번일까?`,
+   speak:back?`개구리가 ${sino(at)}에 있어요. 바로 앞 돌은 몇 번일까?`:`개구리가 ${sino(at)}에 있어요. 다음 돌은 몇 번일까?`,
+   opts:numOpts(n,lo,hi,[at]).filter(x=>x!==at).concat(numOpts(n,lo,hi).filter(x=>x!==at&&x!==n)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3).sort(()=>Math.random()-.5).map(num),ans:String(n),
+   hint:[back?'개구리 바로 왼쪽 돌을 손가락으로 짚어 볼까?':'개구리 바로 옆 돌을 손가락으로 짚어 볼까?','반짝이는 돌을 봐요.'],
+   hint2:st=>{const t=st.querySelector(`[data-s="${n}"]`);if(t)t.classList.add('hint')},
+   right:`맞아요! ${at} ${back?'앞은':'다음은'} ${n}.`,rightSay:`맞아요! ${sino(at)} ${back?'앞은':'다음은'} ${sino(n)}.`,
+   after:st=>{const s=st.querySelector(`[data-s="${at}"]`),t=st.querySelector(`[data-s="${n}"]`);if(s)s.classList.remove('here');if(t)t.classList.add('here','hop')}}
+ },
+ split(lv){
+  const e=pick(['🍪','🍬','🍓','💊']);
+  if(lv>=2){const k=ri(1,9),n=10-k;
+   return {key:'s'+k,top:`<div class="frame">${Array.from({length:10},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`,prompt:`${k}하고 몇이 모이면 10이 될까?`,speak:`${sino(k)}하고 몇이 모이면 십이 될까?`,
+    opts:numOpts(n,1,9).map(num),ans:String(n),hint:['빈칸이 몇 개인지 세어 볼까?','빈칸을 하나씩 손가락으로 짚어 봐요.'],hint2:st=>st.querySelectorAll('.frame i:not(.on)').forEach((x,i)=>x.dataset.n=i+1),
+    right:`맞아요! ${k}하고 ${n}, 모이면 10.`,rightSay:`맞아요! ${sino(k)}하고 ${sino(n)}, 모이면 십.`}}
+  const N=lv===0?5:ri(4,10),k=ri(1,N-1),n=N-k;
+  const plate=(m,ghost)=>`<div class="plate">${Array.from({length:m},()=>`<span class="${ghost?'ghost':''}">${e}</span>`).join('')||'&nbsp;'}</div>`;
+  return {key:'s'+N+k,top:`<div class="plates">${plate(k)}<div class="plate" id="rp"><b>?</b></div></div>`,
+   prompt:`${e} ${N}개를 두 접시에 나눴어요. 이쪽에 ${k}개면, 저쪽은 몇 개?`,speak:`${cnt(N)} 개를 두 접시에 나눴어요. 이쪽에 ${cnt(k)} 개면, 저쪽은 몇 개일까?`,
+   opts:numOpts(n,0,N).map(num),ans:String(n),hint:[`손가락을 ${N}개 펴고, ${k}개를 접어 볼까?`,'흐린 그림이 저쪽 접시에 있는 거예요.'],
+   hint2:st=>{st.querySelector('#rp').outerHTML=plate(n,true)},right:`맞아요! ${k}하고 ${n}, 모두 ${N}.`,rightSay:`맞아요! ${cnt(k)} 개와 ${cnt(n)} 개, 모두 ${cnt(N)} 개.`}
+ },
+ add(lv){
+  const [e,u,pv,mv]=pick([['🐤','마리','가 더 왔어요','가 집에 갔어요'],['🍎','개','가 더 생겼어요','를 먹었어요'],['🐟','마리','가 더 왔어요','가 헤엄쳐 갔어요'],['🎈','개','가 더 생겼어요','가 날아갔어요'],['🍬','개','를 더 받았어요','를 먹었어요']]);
+  let a,b,plus;
+  if(lv===0){plus=Math.random()<.5;a=plus?ri(1,8):ri(2,9);b=1}
+  else if(lv===1){plus=true;a=ri(1,8);b=ri(1,Math.min(5,10-a))}
+  else{plus=false;a=ri(3,10);b=ri(1,a-1)}
+  const n=plus?a+b:a-b;
+  const pics=plus?Array.from({length:a},()=>`<span class="it">${e}</span>`).join('')+Array.from({length:b},()=>`<span class="it new">${e}</span>`).join('')
+                 :Array.from({length:a},(_,i)=>`<span class="it ${i>=a-b?'gone':''}">${e}</span>`).join('');
+  const story=plus?`${e} ${a}${u}가 있었는데 ${b}${u}${pv}. 모두 몇 ${u}?`:`${e} ${a}${u}가 있었는데 ${b}${u}${mv}. 남은 건 몇 ${u}?`;
+  return {key:'a'+a+(plus?'+':'-')+b,top:`<div class="field story">${pics}</div>`,prompt:story,
+   speak:plus?`${cnt(a)} ${u}가 있었는데 ${cnt(b)} ${u}${pv}. 모두 몇 ${u}일까?`:`${cnt(a)} ${u}가 있었는데 ${cnt(b)} ${u}${mv}. 남은 건 몇 ${u}일까?`,
+   opts:numOpts(n,0,10,[plus?a:a]).map(num),ans:String(n),hint:[plus?'그림을 처음부터 하나씩 세어 볼까?':'흐린 그림은 없어진 거예요. 남은 그림만 세어 볼까?','숫자를 붙여 줄게. 같이 세요.'],
+   hint2:st=>{let i=0;st.querySelectorAll('.story .it').forEach(x=>{if(!x.classList.contains('gone'))x.dataset.n=++i})},
+   right:plus?`맞아요! ${a} 더하기 ${nj(b,'은','는')} ${n}.`:`맞아요! ${a} 빼기 ${nj(b,'은','는')} ${n}.`,rightSay:plus?`맞아요! 모두 ${cnt(n)} ${u}.`:`맞아요! ${n?cnt(n)+' '+u+'가 남았어요':'하나도 안 남았어요'}.`}
+ },
+ tens(lv){
+  const n=lv===0?ri(11,19):lv===1?ri(20,39):ri(10,50);const t=Math.floor(n/10),o=n%10;
+  const bundle=i=>`<span class="bundle" data-b="${(i+1)*10}">${'<i></i>'.repeat(10)}</span>`;
+  const sw=o&&o!==t?o*10+t:null;
+  return {key:'t'+n,top:`<div class="tens">${Array.from({length:t},(_,i)=>bundle(i)).join('')}<span class="ones">${'<i></i>'.repeat(o)}</span></div>`,
+   prompt:`묶음은 10개씩이에요. 모두 몇 개일까?`,speak:'묶음 하나는 열 개예요. 모두 몇 개일까?',
+   opts:numOpts(n,10,59,[sw&&sw<=59?sw:n+10,n-10].filter(Boolean)).map(num),ans:String(n),
+   hint:[`묶음부터 세어 볼까? 열, 스물, …`,`묶음 ${t}개는 ${t*10}, 낱개는 ${o}개.`],hint2:st=>st.querySelectorAll('.bundle').forEach(x=>x.dataset.n=x.dataset.b),
+   right:`맞아요! 10개 묶음 ${t}개와 낱개 ${o}개, ${n}.`,rightSay:`맞아요! ${sino(n)}!`}
+ }
+};
+
+// ---------- 화면 ----------
+const GDEF=Object.fromEntries(LAD.games.map(g=>[g.id,g]));
 const stickers=[];
 const paintStickers=()=>{$('stickers').textContent=stickers.length?'오늘 모은 스티커 '+stickers.join(''):''};
+const lvOf=id=>E.startLevel(LAD,BASE,LOG,id,localLv()[id]);
+const tile=(g,lv,extra='')=>`<button class="gtile ${g.area}" type="button" data-g="${g.id}" data-lv="${lv}"><span class="e" aria-hidden="true">${g.e}</span><span class="t">${esc(g.t)}</span><span class="s">${esc(g.lv[lv])}</span><span class="lvdots" aria-label="${g.lv.length}단계 중 ${lv+1}단계">${g.lv.map((_,i)=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</span>${extra}</button>`;
+function paintHome(){
+  const plan=E.todayPlan({lad:LAD,plays:PLAYS,base:BASE,log:LOG,doc:DOC,localLv:localLv()});
+  $('today').innerHTML=plan.areas.map(x=>tile(x.game,x.lv,`<span class="s">${E.AREA_NAME[x.area]} 계단 ${x.step.n}</span>`)).join('');
+  $('all').innerHTML=E.AREAS.map(a=>{const ar=E.area(LAD,a);const gs=LAD.games.filter(g=>g.area===a).sort((x,y)=>x.step-y.step);
+    return `<h3 class="${a}" style="margin:14px 0 8px">${E.AREA_NAME[a]}</h3><div class="menu">${gs.map(g=>tile(g,lvOf(g.id),`<span class="s">계단 ${g.step}${g.step===BASE[a]?' · 지금 계단':''}</span>`)).join('')}</div>`}).join('');
+  const sh=E.step(LAD,'han',BASE.han),ss=E.step(LAD,'su',BASE.su);
+  if(FID){
+    $('basecard').innerHTML=`<h3>출발 계단</h3><p>한글 <b>${BASE.han}. ${esc(sh.t)}</b>, 수 <b>${BASE.su}. ${esc(ss.t)}</b>${BASE.chosen?'':' (답해 주신 질문지로 코치가 제안한 자리예요)'}</p><p class="note">바꾸려면 <a href="coach.html#coach">코치 칸</a>에서 골라 주세요.</p>`;
+  }else{
+    const sel=a=>`<label class="t" for="b-${a}">${E.AREA_NAME[a]}: 아이가 지금 같이 놀기 좋은 계단</label><select id="b-${a}">${E.area(LAD,a).steps.map(s=>`<option value="${s.n}" ${s.n===BASE[a]?'selected':''}>${s.n}. ${esc(s.t)} (${esc(s.see)})</option>`).join('')}</select>`;
+    $('basecard').innerHTML=`<h3>어디부터 놀까요?</h3><p class="muted">시험이 아니에요. 아이가 편하게 하는 것보다 한 칸 위를 고르면 좋아요. 이 기기에만 기억해요.</p>${sel('han')}${sel('su')}`;
+    E.AREAS.forEach(a=>$('b-'+a).onchange=()=>{const b={han:+$('b-han').value,su:+$('b-su').value};localStorage.setItem('coach-base',JSON.stringify(b));BASE=E.currentBase(LAD,null,b);paintHome()});
+  }
+}
+paintHome();
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(b&&!$('home').hidden)start(b.dataset.g,+b.dataset.lv)});
 
-let G=null,turn=0,busy=false,lastQ='';
-// 같은 문제가 바로 이어서 나오지 않게 해요.
-const fresh=(make,key)=>{let v,k,i=0;do{v=make();k=key(v)}while(k===lastQ&&++i<20);lastQ=k;return v};
+let G=null,LV=0,turn=0,busy=false,lastQ='',tries=0,streak=0,Q=null,lvMoves=[];
 const stage=$('stage');
-$('back').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('game').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
-function dots(){$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<turn?'on':''}"></i>`).join('')}
-function start(g){G=g;turn=0;$('home').hidden=true;$('game').hidden=false;window.scrollTo(0,0);next()}
-function next(){busy=false;dots();if(turn>=5)return finish();G.make()}
-async function good(text,speak){busy=true;$('msg').textContent=text;say(speak||text);turn++;dots();await wait(1700);next()}
-function soft(text,speak){$('msg').textContent=text;say(speak||text)}
-const optBtn=(html,data,cls='')=>`<button class="opt ${cls}" type="button" data-v="${esc(data)}">${html}</button>`;
-function bindOpts(fn){stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(busy||b.classList.contains('dim'))return;fn(b)})}
-
-// 1. 첫소리 친구 (한7)
-function firstRound(){
-  const cs=Object.keys(SOUND);const c=fresh(()=>pick(cs),x=>'f'+x);
-  const same=shuffle(W.filter(x=>x.c===c));const target=same[0],answer=same[1];
-  const others=shuffle(cs.filter(k=>FAM[k]!==FAM[c]));const d1=pick(W.filter(x=>x.c===others[0])),d2=pick(W.filter(x=>x.c===others[1]));
-  const opts=shuffle([answer,d1,d2]);
-  stage.innerHTML=`<div class="big pop" aria-hidden="true">${target.e}</div><div class="word">${esc(target.w)}</div>
-  <p class="prompt">${esc(target.w)}처럼 '${SOUND[c]}' 소리로 시작하는 건 뭘까?</p>
-  <button class="say" type="button" id="again">🔊 다시 듣기</button>
-  <div class="opts">${opts.map(o=>optBtn(`<span class="e" aria-hidden="true">${o.e}</span>${esc(o.w)}`,o.w)).join('')}</div><p class="msg" id="msg" aria-live="polite"></p>`;
-  const ask=()=>say(`${target.w}. ${target.w}처럼 ${SOUND[c]} 소리로 시작하는 건 뭘까?`);ask();$('again').onclick=ask;
-  bindOpts(b=>{const o=opts.find(x=>x.w===b.dataset.v);
-    if(o===answer){b.classList.add('right','pop');good(`맞아요! ${target.w}, ${o.w}. 둘 다 '${SOUND[c]}' 소리로 시작해요.`,`맞아요! ${target.w}, ${o.w}. 둘 다 ${SOUND[c]} 소리로 시작해요.`)}
-    else{b.classList.add('dim','wob');soft(`${eun(o.w)} '${SOUND[o.c]}' 소리로 시작하네. 다시 들어 볼까?`,`${eun(o.w)} ${SOUND[o.c]} 소리로 시작하네. ${target.w}, ${SOUND[c]}. 다시 찾아볼까?`)}});
+const owl=(t,sp)=>{$('owltxt').textContent=t;if(sp!==false)say(sp||t)};
+$('back').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();$('game').hidden=true;$('home').hidden=false;history.replaceState(null,'','games.html');paintHome();window.scrollTo(0,0)};
+const dots=()=>{$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<turn?'on':''}"></i>`).join('')};
+const lvline=()=>{$('lvline').textContent=`${G.t} · ${G.lv.length}단계 중 ${LV+1}단계: ${G.lv[LV]}`};
+function start(id,lv){G=GDEF[id];if(!G)return;LV=Math.max(0,Math.min(G.lv.length-1,isNaN(lv)?lvOf(id):lv));turn=0;streak=0;lvMoves=[];$('home').hidden=true;$('game').hidden=false;window.scrollTo(0,0);owl('부엉 코치가 옆에서 도와줄게!',false);next()}
+function next(){busy=false;tries=0;dots();lvline();if(turn>=5)return finish();
+  let q,i=0;do{q=MAKE[G.id](LV)}while(q.key===lastQ&&++i<20);lastQ=q.key;Q=q;draw(q)}
+const optBtn=o=>`<button class="opt ${o.cls||''}" type="button" data-v="${esc(o.v)}" ${o.label?`aria-label="${esc(o.label)}"`:''}>${o.html}</button>`;
+function draw(q){
+  let body='';
+  if(q.count)body=`<div class="field" id="field">${Array.from({length:q.count.n},(_,i)=>`<button class="thing" type="button" aria-label="${i+1}번째 그림">${q.count.e}</button>`).join('')}</div><div id="ask"></div>`;
+  else if(q.flash)body=`<div class="flash" id="flash">${q.flash}<div class="cover" id="cover" hidden>?</div></div><div class="row" style="justify-content:center;margin-top:12px"><button class="say" type="button" id="peek">👀 다시 보기</button></div>`;
+  else if(q.stones)body=`<div class="stones">${Array.from({length:q.stones.hi-q.stones.lo+1},(_,i)=>{const s=q.stones.lo+i;return `<div class="stone ${s===q.stones.at?'here':''}" data-s="${s}">${s}</div>`}).join('')}</div>`;
+  else body=q.top||'';
+  const optsHtml=`<div class="opts ${q.two?'two':''} ${q.opts.length===2?'two':''}">${q.opts.map(optBtn).join('')}</div>`;
+  stage.innerHTML=`${body}<p class="prompt">${esc(q.count?q.prompt:q.prompt)}</p><button class="say" type="button" id="again">🔊 다시 듣기</button>${q.count?'':optsHtml}<p class="msg" id="msg" aria-live="polite"></p>`;
+  $('again').onclick=()=>say(q.speak);say(q.speak);
+  if(q.setup)q.setup(stage);
+  if(q.flash){let shown=0;const show=async()=>{const my=++shown;$('cover').hidden=true;await wait(2500);if(my===shown&&!busy&&$('cover'))$('cover').hidden=false};show();$('peek').onclick=show;Q.show=show}
+  if(q.count){let k=0;const things=[...stage.querySelectorAll('.thing')];
+    things.forEach(t=>t.onclick=()=>{if(t.classList.contains('done')||busy)return;k++;t.classList.add('done','pop');t.insertAdjacentHTML('beforeend',`<b>${k}</b>`);say(NATIVE[k]||sino(k));
+      if(k===q.count.n){things.forEach(x=>x.classList.remove('last'));t.classList.add('last');setTimeout(()=>{$('ask').innerHTML=`<p class="prompt">${esc(q.ask)}</p>${optsHtml}`;say(q.ask);bind()},700)}});}
+  else bind();
 }
-// 2. 낱말 짝꿍 (한9)
-function wordRound(){
-  const w=fresh(()=>pick(SEEN),x=>'w'+x);const ds=shuffle(SEEN.filter(x=>x!==w&&x[0]!==w[0])).slice(0,2);const opts=shuffle([w,...ds]);
-  stage.innerHTML=`<div class="big pop" aria-hidden="true">${PIC[w]}</div>
-  <p class="prompt">이 그림 이름이 적힌 카드는 어디 있을까?</p><button class="say" type="button" id="again">🔊 다시 듣기</button>
-  <div class="opts">${opts.map(o=>optBtn(esc(o),o,'wordonly')).join('')}</div><p class="msg" id="msg" aria-live="polite"></p>`;
-  const ask=()=>say(`이 그림은 ${ieyo(w)}. ${irago(w)} 적힌 카드를 찾아볼까?`);ask();$('again').onclick=ask;
-  bindOpts(b=>{const v=b.dataset.v;
-    if(v===w){b.classList.add('right','pop');good(`맞아요, ${w}!`)}
-    else{b.classList.add('dim','wob');soft(`이건 '${v}'${bat(v)?'이에요':'예요'}. ${eul(w)} 다시 찾아볼까?`,`이건 ${ieyo(v)}. ${eul(w)} 다시 찾아볼까?`)}});
+function bind(){stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(busy||b.classList.contains('dim'))return;answer(b)})}
+async function answer(b){
+  const q=Q;
+  if(b.dataset.v===q.ans){busy=true;b.classList.add('right','pop');if(q.after)q.after(stage);if(q.flash)$('cover').hidden=true;
+    $('msg').textContent=q.right;say(q.rightSay||q.right);turn++;dots();
+    if(tries===0){streak++;if(streak>=2&&LV<G.lv.length-1&&turn<5){LV++;streak=0;lvMoves.push(1);await wait(1500);owl('잘하네! 조금 더 어려운 문제로 바꿔 볼게.');lvline();await wait(1600)}else await wait(1800)}
+    else{streak=0;await wait(1800)}
+    return next()}
+  tries++;b.classList.add('dim','wob');
+  if(tries===1){owl(q.hint[0])}
+  else if(tries===2){owl(q.hint[1]);if(q.hint2)q.hint2(stage);if(q.show)q.show()}
+  else{busy=true;const r=stage.querySelector(`.opt[data-v="${CSS.escape(q.ans)}"]`);if(r)r.classList.add('right');if(q.after)q.after(stage);if(q.flash)$('cover').hidden=true;
+    owl('괜찮아, 같이 해 보자! '+q.right.replace(/^맞아요[!,]?\s*/,''),'괜찮아, 같이 해 보자! '+(q.rightSay||q.right).replace(/^맞아요[!,]?\s*/,''));
+    turn++;dots();streak=0;
+    if(LV>0&&turn<5){LV--;lvMoves.push(-1);await wait(2600);owl('조금 쉬운 문제로 바꿔 볼게.');lvline();await wait(1400)}else await wait(2800);
+    next()}
 }
-// 3. 콕콕 세기 (수2, 수3)
-function countRound(){
-  const n=fresh(()=>3+rnd(6),x=>'c'+x),e=pick(['🍎','🐤','⭐','🚗','🐟','🍓','🎈','🐞']);let k=0;
-  stage.innerHTML=`<p class="prompt">하나씩 콕 눌러서 세어 볼까?</p><div class="field" id="field">${Array.from({length:n},(_,i)=>`<button class="thing" type="button" aria-label="${i+1}번째 그림">${e}</button>`).join('')}</div>
-  <div id="ask"></div><p class="msg" id="msg" aria-live="polite"></p>`;
-  say('하나씩 콕 눌러서 세어 볼까?');
-  const things=[...stage.querySelectorAll('.thing')];
-  things.forEach(t=>t.onclick=()=>{if(t.classList.contains('done')||busy)return;k++;t.classList.add('done','pop');t.insertAdjacentHTML('beforeend',`<b>${k}</b>`);say(NATIVE[k]);
-    if(k===n){things.forEach(x=>x.classList.remove('last'));t.classList.add('last');setTimeout(askHow,700)}});
-  function askHow(){const opts=shuffle([n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>0&&x<=10)).slice(0,2)]);
-    $('ask').innerHTML=`<p class="prompt">그러니까 모두 몇 개예요?</p><div class="opts">${opts.map(o=>optBtn(String(o),o,'num')).join('')}</div>`;
-    say('그러니까 모두 몇 개예요?');
-    bindOpts(b=>{const v=+b.dataset.v;
-      if(v===n){b.classList.add('right','pop');good(`맞아요, 모두 ${n}개!`,`맞아요, 모두 ${COUNTER[n]} 개!`)}
-      else{b.classList.add('dim','wob');stage.querySelector('.thing.last').classList.remove('pop');void stage.offsetWidth;stage.querySelector('.thing.last').classList.add('pop');soft('마지막에 센 수를 볼까? 노란 테두리 그림이에요.','마지막에 센 수를 볼까?')}});}
-}
-// 4. 반짝 점 (수4)
-const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
-function dotsRound(){
-  const n=fresh(()=>1+rnd(5),x=>'d'+x);let shown=0;
-  const opts=shuffle([n,...shuffle([1,2,3,4,5].filter(x=>x!==n)).slice(0,2)]);
-  stage.innerHTML=`<p class="prompt">주사위 점을 잘 봐요!</p><div class="die" id="die">${Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i></i>':'<span></span>').join('')}<div class="cover" id="cover" hidden>?</div></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><button class="say" type="button" id="peek">👀 다시 보기</button></div>
-  <p class="prompt" style="margin-top:12px">점이 몇 개였을까?</p><div class="opts">${opts.map(o=>optBtn(String(o),o,'num')).join('')}</div><p class="msg" id="msg" aria-live="polite"></p>`;
-  const show=async()=>{const my=++shown;$('cover').hidden=true;await wait(2500);if(my===shown&&!busy)$('cover').hidden=false};
-  say('주사위 점을 잘 봐요! 점이 몇 개였을까?');show();$('peek').onclick=show;
-  bindOpts(b=>{const v=+b.dataset.v;
-    if(v===n){$('cover').hidden=true;b.classList.add('right','pop');good(`맞아요, 점 ${n}개!`,`맞아요, 점 ${COUNTER[n]} 개!`)}
-    else{b.classList.add('dim','wob');soft('다시 볼까요?');show()}});
-}
-// 5. 개구리 징검다리 (수10)
-function nextRound(){
-  const at=fresh(()=>1+rnd(9),x=>'n'+x),n=at+1;
-  const opts=shuffle([n,...shuffle([at-1,at+2,at+3].filter(x=>x>0&&x<=11&&x!==at)).slice(0,2)]);
-  stage.innerHTML=`<div class="stones" id="stones">${Array.from({length:10},(_,i)=>`<div class="stone ${i+1===at?'here':''}" data-s="${i+1}">${i+1}</div>`).join('')}</div>
-  <p class="prompt" style="margin-top:18px">개구리가 ${at}에 있어요. 다음 돌은 몇 번일까?</p><button class="say" type="button" id="again">🔊 다시 듣기</button>
-  <div class="opts">${opts.map(o=>optBtn(String(o),o,'num')).join('')}</div><p class="msg" id="msg" aria-live="polite"></p>`;
-  const ask=()=>say(`개구리가 ${SINO[at]}에 있어요. 다음 돌은 몇 번일까?`);ask();$('again').onclick=ask;
-  bindOpts(b=>{const v=+b.dataset.v;
-    if(v===n){b.classList.add('right','pop');const s=stage.querySelector(`[data-s="${at}"]`),t=stage.querySelector(`[data-s="${n}"]`);s.classList.remove('here');if(t)t.classList.add('here','hop');
-      good(`맞아요! ${at} 다음은 ${n}.`,`맞아요! ${SINO[at]} 다음은 ${SINO[n]}.`)}
-    else{b.classList.add('dim','wob');const t=stage.querySelector(`[data-s="${n}"]`);if(t)t.classList.add('hint');soft(`개구리 바로 옆 돌을 손가락으로 짚어 볼까?`)}});
-}
-// 다 했어요: 스티커 하나, 그리고 이어서 할 몸 놀이
 async function finish(){
   const st=pick(STICK);stickers.push(st);paintStickers();
-  const body=shuffle(PLAYS.filter(p=>p.body&&p.it.some(i=>G.items.includes(i))));const bp=body[0]||shuffle(PLAYS.filter(p=>p.body))[0];
+  const loc=localLv();loc[G.id]=LV+1;localStorage.setItem('games-lv',JSON.stringify(loc));
+  const body=shuffle(PLAYS.filter(p=>p.body&&p.it.some(i=>G.it.includes(i))));const bp=body[0]||shuffle(PLAYS.filter(p=>p.body))[0];
+  const up=lvMoves.filter(x=>x>0).length,down=lvMoves.filter(x=>x<0).length;
+  const nextG=E.todayPlan({lad:LAD,plays:PLAYS,base:BASE,log:[...LOG,{k:'game',id:G.id,d:E.kstToday()}],doc:DOC,localLv:loc}).areas.find(x=>x.game.id!==G.id);
   stage.innerHTML=`<div class="end"><div class="big pop" aria-hidden="true">${st}</div><p class="prompt">다섯 번 다 했어요! 같이 놀아 줘서 고마워요.</p>
   <div class="row" style="justify-content:center"><button class="go" type="button" id="more">한 번 더</button><button class="ghost" type="button" id="other">다른 놀이 고르기</button></div>
+  <div class="card parent" style="text-align:left;margin-top:14px"><h3>부모님께</h3><p>다음에는 <b>${G.lv.length}단계 중 ${LV+1}단계</b>(${esc(G.lv[LV])})부터 시작해요.${up?' 오늘 문제를 쉽게 풀어서 어려운 문제로 올라갔어요.':''}${down?' 어려워한 문제가 있어서 쉬운 문제로 바꾼 적이 있어요.':''}</p>
+  ${nextG?`<p class="muted">이어서 한다면: <button class="ghost" type="button" data-next="${nextG.game.id}" data-lv="${nextG.lv}">${nextG.game.e} ${esc(nextG.game.t)}</button></p>`:''}</div>
   ${bp?`<div class="card bodyplay"><h3>이제 몸으로 놀아 볼까? ${esc(bp.n)}</h3><p class="muted">${esc(bp.tm||'10분쯤')} · 준비물: ${esc(bp.pr)}</p><ol>${bp.sp.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="muted">안전: ${esc(bp.sf)}<br>싫어하면: ${esc(bp.ds)}</p></div>`:''}
   <p class="note" id="lognote"></p></div>`;
-  say('다섯 번 다 했어요! 같이 놀아 줘서 고마워요.'+(bp?' 이제 몸으로 놀아 볼까?':''));
-  $('more').onclick=()=>start(G);$('other').onclick=()=>$('back').click();
-  if(FID){const ok=await logGame(G.id);const ln=$('lognote');if(ln)ln.textContent=ok?'우리 가족 기록에 오늘 이 놀이를 했다고만 남겼어요.':'기록을 남기지 못했어요. 놀이에는 영향이 없어요.'}
+  owl('다섯 번 다 했어요! 같이 놀아 줘서 고마워요.'+(bp?' 이제 몸으로 놀아 볼까?':''));
+  $('more').onclick=()=>start(G.id,LV);$('other').onclick=()=>$('back').click();
+  const nb=stage.querySelector('[data-next]');if(nb)nb.onclick=()=>start(nb.dataset.next,+nb.dataset.lv);
+  if(FID){const ok=await logGame(`${G.id}-${LV+1}`);const ln=$('lognote');if(ln)ln.textContent=ok?'우리 가족 기록에 오늘 이 놀이와 끝낸 단계만 남겼어요.':'기록을 남기지 못했어요. 놀이에는 영향이 없어요.'}
 }
+// coach.html의 '오늘의 10분'에서 바로 들어오는 주소: games.html?g=count&lv=2
+const qs=new URLSearchParams(location.search);
+if(qs.get('g')&&GDEF[qs.get('g')]){const l=parseInt(qs.get('lv'),10);start(qs.get('g'),isNaN(l)?NaN:l-1)}
 </script>
 </body></html>

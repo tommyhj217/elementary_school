@@ -35,12 +35,25 @@ Supabase 프로젝트 `daoygdmxayyonqbvxhdu` (서울). "초1 준비 코치 질�
   - 정리할 때: `select fid, doc from coach_families where (doc->'rounds'->-1->'a') is not null and (doc->'rounds'->-1->'result') = 'null'::jsonb;` 로 답이 온 가족을 찾고,
     위와 같은 원칙으로 결과와 다음 차례를 쓴 뒤 `python3 tools/coach_codec.py save fam.json` 이 만든 SQL을 실행해요. 부모는 같은 화면에서 이어 봐요.
 - 놀이 기록 `coach_families.log` (2026-12-11부터): 부모가 이번 주 놀이에서 누른 '오늘 했어요'(`k:"play"`, 놀이 id)와
-  아이 놀이터 `games.html`에서 끝낸 놀이(`k:"game"`: first, word, count, dots, next)가 `{k, id, d}`로 쌓여요. 맞고 틀린 것과 시간은 없어요.
+  아이 놀이터 `games.html`에서 끝낸 놀이(`k:"game"`, id는 `게임-단계` 예: `cons-2`. 2026-12-15 전 기록은 단계 없이 first, word 등)가 `{k, id, d}`로 쌓여요. 맞고 틀린 것과 시간은 없어요.
   쓰기는 `coach_log_add(fid, kind, id)` 함수로만 되고, 부모는 `log`를 직접 고칠 수 없어요. 최근 300개만 남아요.
   - 정리할 때 `select fid, doc, log ...`로 같이 읽고, 한 놀이가 있으면 "이번 주에 놀8을 두 번 하셨어요"처럼 사실만 돌려줘요. 안 한 걸 탓하지 않아요.
 - 놀이 3개를 고를 때 하나는 몸 놀이(`plays.json`에서 `"body": true`)로 해요. 집이 좁거나 아래층이 걱정된다고 하면 조용한 몸 놀이로 골라요.
   coach.html은 이번 주 놀이와 같은 항목의 몸 놀이 두 개와 아이 놀이터를 알아서 함께 보여 줘요.
 - 무료 요금제는 1주일 넘게 안 쓰면 잠들 수 있어요(Supabase 화면에서 다시 깨움). 기본 메일 발송은 한 시간에 몇 통으로 제한돼요.
+
+## 계단과 코치 칸 (2026-12-15부터)
+- 계단: `data/ladder.json`. 한글 6계단, 수 6계단. 계단마다 항목(it), 부모가 보는 모습(see), 목표(goal), 다음 계단 신호(sign), 도움말(tip), 맞는 화면 놀이(games).
+  계단 5·6은 초1 1학기 내용이에요. 점수나 등급이 아니라 '어디서부터 같이 놀지'예요. 게임 14개는 각자 2~4단계(lv)가 있어요.
+- 출발 계단: 부모가 코치 칸에서 고르면 `doc.base = {han, su, at}`로 저장돼요. 고르기 전에는 1차 질문지 답과 기록으로 제안해요(`suggestBase`).
+  정리할 때 base가 있으면 그 계단 놀이를 중심으로 이번 주 놀이를 고르고, 다음 질문지의 기록 항목도 그 계단 항목에서 골라요.
+- 규칙 엔진 `assets/coach-engine.js`: 오늘의 10분(`todayPlan`), 게임 시작 단계(`startLevel`), 다음 계단 권하기(`readyToClimb`: 이 계단 게임을 14일 안에 마지막 단계까지 다 함), 규칙 코치 답(`ruleCoach`).
+- AI 코치: Supabase 함수 `coach` (`supabase/functions/coach/index.ts`, 로그인한 가족만). '코치에게 묻기'(ask)와 '이번 주 놀이 짜기'(plan). 짠 놀이는 화면이 `doc.week`에 저장해요(7일).
+  - 켜는 법: Supabase 화면 Edge Functions > Secrets에 `ANTHROPIC_API_KEY`(Claude API 키)와 `COACH_MODEL`(고른 모델 이름)을 넣어요. 둘 중 하나라도 없으면 화면은 규칙 코치로 답하고 그렇다고 밝혀요.
+    선택: `COACH_EFFORT`(low 기본), `COACH_FALLBACKS=default`(모델이 거절하면 다른 모델로 넘기기, 지원하는 모델일 때만).
+  - 횟수 제한: `coach_ai_limits` 표(id=1)의 `per_family_day`(기본 20), `all_month`(기본 300, 모든 가족 합). 쓴 횟수는 `coach_ai_usage`. 바꾸기: `update coach_ai_limits set all_month=500 where id=1;`
+  - 모델에 가는 것: 계단, 기록 항목과 고른 모습, 최근 놀이 기록 40개, 1차 질문지의 나이·좋아하는 것, 최근 질문지의 짧은 답, 부모 질문. 가족 코드·메일 주소는 안 보내요.
+  - 키는 저장소, 설정 파일, 이슈 어디에도 넣지 않아요.
 
 ### 주인이 한 번만 할 설정 (Supabase 화면, Claude 연결로는 못 바꿈)
 알려진 문제 (2026-12-11): 처음 로그인 메일의 링크를 누르면 `localhost`로 가서 "사이트에 연결할 수 없습니다"가 나왔어요.
